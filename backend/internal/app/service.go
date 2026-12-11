@@ -491,13 +491,19 @@ func (s *Service) generate(ctx context.Context, st *database.State, operation, r
 	case "generateIdeas":
 		messages = []agents.Message{{Role: "system", Content: conversations.IdeasSystem}, {Role: "user", Content: fmt.Sprintf("Generate exactly %d interview preparation ideas for role %q at target level %q. Focus: %s", role.IdeaCount, role.Name, role.TargetLevel, role.FocusDescription)}}
 	case "generateQuestions":
-		messages = []agents.Message{{Role: "system", Content: conversations.QuestionsSystem}, {Role: "user", Content: fmt.Sprintf("You're %s. Generate exactly %d interview questions for idea: %s", role.Name, role.QuestionCountPerIdea, d.Idea.Summary)}}
+		messages = []agents.Message{{Role: "system", Content: conversations.QuestionsSystem}, {Role: "user", Content: fmt.Sprintf("You're %s. Generate exactly %d interview questions for idea: %s\nWrite every question in Cantonese (Traditional Chinese, Hong Kong style).", role.Name, role.QuestionCountPerIdea, d.Idea.Summary)}}
 	default:
-		messages = []agents.Message{{Role: "system", Content: conversations.AnswerSystem}, {Role: "user", Content: fmt.Sprintf("Role: %s\nIdea: %s\nQuestion: %s", role.Name, d.Idea.Summary, pair.Question)}}
+		messages = []agents.Message{{Role: "system", Content: conversations.AnswerSystem}, {Role: "user", Content: fmt.Sprintf("Role: %s\nIdea: %s\nQuestion: %s\nWrite the answer in Cantonese (Traditional Chinese, Hong Kong style).", role.Name, d.Idea.Summary, pair.Question)}}
 	}
 	completion, e := s.Client.Complete(ctx, provider, key, model, messages)
 	if e != nil {
 		return nil, e
+	}
+	if operation == "generateQuestions" {
+		completion, e = s.cantoneseQuestions(ctx, provider, key, model, messages, role.QuestionCountPerIdea, completion)
+		if e != nil {
+			return nil, e
+		}
 	}
 	usage = completion.Usage
 	ts := tools.Now()
@@ -550,4 +556,48 @@ func (s *Service) generate(ctx context.Context, st *database.State, operation, r
 		st.Questions[qID] = pair
 		return pair, nil
 	}
+}
+
+// cantoneseQuestions re-asks once when a provider ignores the language instruction.
+// Wrong-language output must never be saved as interview questions.
+func (s *Service) cantoneseQuestions(ctx context.Context, provider api.Provider, key, model string, messages []agents.Message, count int, first agents.Completion) (agents.Completion, error) {
+	questions, e := conversations.DecodeQuestions(first.Content, count)
+	if e != nil || conversations.AllCantonese(questions) {
+		return first, nil
+	}
+	retry := append(append([]agents.Message{}, messages...), agents.Message{Role: "user", Content: conversations.QuestionsLanguageReminder})
+	second, e := s.Client.Complete(ctx, provider, key, model, retry)
+	if e != nil {
+		return agents.Completion{}, e
+	}
+	questions, e = conversations.DecodeQuestions(second.Content, count)
+	if e != nil {
+		return agents.Completion{}, e
+	}
+	if !conversations.AllCantonese(questions) {
+		return agents.Completion{}, tools.Bad("WRONG_LANGUAGE", "The provider answered in the wrong language. Try again or choose another model in Settings.")
+	}
+	second.Usage = addUsage(first.Usage, second.Usage)
+	return second, nil
+}
+
+func addUsage(a, b *api.Usage) *api.Usage {
+	if a == nil {
+		return b
+	}
+	if b == nil {
+		return a
+	}
+	sum := func(x, y *int) *int {
+		switch {
+		case x == nil:
+			return y
+		case y == nil:
+			return x
+		default:
+			v := *x + *y
+			return &v
+		}
+	}
+	return &api.Usage{InputTokens: sum(a.InputTokens, b.InputTokens), OutputTokens: sum(a.OutputTokens, b.OutputTokens), TotalTokens: sum(a.TotalTokens, b.TotalTokens)}
 }

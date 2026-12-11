@@ -148,23 +148,24 @@ Decode `{ideas: [{title: string, summary: string, importance: integer, difficult
 System:
 
 ```text
-Output in Cantonese. Output only valid JSON. Do not include markdown. Use this exact shape: {"questions":["..."]}.
+Always write in Cantonese (Traditional Chinese, Hong Kong style), regardless of the language of the role, idea, or summary. Output only valid JSON. Do not include markdown. Use this exact shape: {"questions":["..."]}.
 ```
 
 User:
 
 ```text
 You're {roleName}. Generate exactly {questionCount} interview questions for idea: {ideaDescription}
+Write every question in Cantonese (Traditional Chinese, Hong Kong style).
 ```
 
-Here `ideaDescription` is the saved idea summary. Decode `{questions: string[]}`, trim/remove blanks, require at least the requested count, and truncate extras. Do not silently add title, target level, or focus to this prompt.
+Here `ideaDescription` is the saved idea summary. Decode `{questions: string[]}`, trim/remove blanks, require at least the requested count, and truncate extras. Do not silently add title, target level, or focus to this prompt. If every decoded question lacks Han characters (the provider ignored the language instruction), send one corrective turn that repeats the JSON requirement in Cantonese; a second wrong-language result fails the operation with `WRONG_LANGUAGE` and saves nothing. This language correction is the only permitted automatic retry.
 
 ### Reference answer
 
 System:
 
 ```text
-Output in Cantonese. Return a clear interview answer in markdown. Include concise structure, bullets when useful, and no JSON wrapper.
+Always write in Cantonese (Traditional Chinese, Hong Kong style), regardless of the language of the role, idea, or question. Return a clear interview answer in markdown. Include concise structure, bullets when useful, and no JSON wrapper.
 ```
 
 User:
@@ -173,11 +174,12 @@ User:
 Role: {roleName}
 Idea: {ideaDescription}
 Question: {question}
+Write the answer in Cantonese (Traditional Chinese, Hong Kong style).
 ```
 
 Require nonempty trimmed Markdown; do not parse it as a JSON object.
 
-Idea/question parsers may strip a surrounding Markdown code fence before JSON decoding. Do not accept arbitrary prose surrounding JSON, silently repair malformed content, fabricate missing items, automatically switch models, or automatically retry paid requests. Surface configuration, HTTP 401/429, transport, empty-output, schema, insufficient-count, and persistence failures as structured application errors with useful user messages.
+Idea/question parsers may strip a surrounding Markdown code fence before JSON decoding. Do not accept arbitrary prose surrounding JSON, silently repair malformed content, fabricate missing items, automatically switch models, or automatically retry paid requests, except for the single question-language correction described above. Surface configuration, HTTP 401/429, transport, empty-output, schema, insufficient-count, and persistence failures as structured application errors with useful user messages.
 
 ## Data model
 

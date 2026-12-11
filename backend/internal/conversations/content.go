@@ -6,11 +6,40 @@ import (
 	"roleprep/internal/api"
 	"roleprep/internal/tools"
 	"strings"
+	"unicode"
 )
 
 const IdeasSystem = `Output only valid JSON. Do not include markdown. Use this exact shape: {"ideas":[{"title":"...","summary":"...","importance":1,"difficulty":1}]}. Importance and difficulty must be integers from 1 to 5.`
-const QuestionsSystem = `Output in Cantonese. Output only valid JSON. Do not include markdown. Use this exact shape: {"questions":["..."]}.`
-const AnswerSystem = `Output in Cantonese. Return a clear interview answer in markdown. Include concise structure, bullets when useful, and no JSON wrapper.`
+const QuestionsSystem = `Always write in Cantonese (Traditional Chinese, Hong Kong style), regardless of the language of the role, idea, or summary. Output only valid JSON. Do not include markdown. Use this exact shape: {"questions":["..."]}.`
+const QuestionsLanguageReminder = `The previous output was not in Cantonese. Regenerate the same JSON with every question written in Cantonese (Traditional Chinese, Hong Kong style).`
+const AnswerSystem = `Always write in Cantonese (Traditional Chinese, Hong Kong style), regardless of the language of the role, idea, or question. Return a clear interview answer in markdown. Include concise structure, bullets when useful, and no JSON wrapper.`
+
+// hasCantonese reports whether text contains enough Han characters to be Cantonese prose.
+// Technical terms and identifiers are English, so a handful of Han characters is enough.
+func hasCantonese(text string) bool {
+	found := 0
+	for _, r := range text {
+		if unicode.Is(unicode.Han, r) {
+			if found++; found >= 2 {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// AllCantonese reports whether every entry looks like Cantonese prose.
+func AllCantonese(texts []string) bool {
+	if len(texts) == 0 {
+		return false
+	}
+	for _, t := range texts {
+		if !hasCantonese(t) {
+			return false
+		}
+	}
+	return true
+}
 
 func stripFence(text string) []byte {
 	s := strings.TrimSpace(text)

@@ -211,6 +211,7 @@ type recordingClient struct {
 	Calls    int
 	Messages []agents.Message
 	Content  *string
+	Queue    []string
 	Fail     bool
 	mu       sync.Mutex
 }
@@ -222,6 +223,11 @@ func (c *recordingClient) Complete(ctx context.Context, p api.Provider, key, mod
 	c.Messages = m
 	if c.Fail {
 		return agents.Completion{}, tools.Bad("PROVIDER_RATE_LIMITED", "Rate limited.")
+	}
+	if len(c.Queue) > 0 {
+		text := c.Queue[0]
+		c.Queue = c.Queue[1:]
+		return agents.Completion{Content: text}, nil
 	}
 	if c.Content != nil {
 		return agents.Completion{Content: *c.Content}, nil
@@ -263,6 +269,47 @@ func TestGenerationFailuresPreserveDataAndPrompts(t *testing.T) {
 	}
 	if !strings.Contains(client.Messages[1].Content, `at target level "Senior"`) {
 		t.Fatal("role prompt missing level")
+	}
+}
+func TestQuestionsRetryWhenProviderAnswersInEnglish(t *testing.T) {
+	s, h := fixture(t)
+	boot := seed(t, h)
+	configure(t, h)
+	client := &recordingClient{Queue: []string{
+		`{"questions":["How would you protect user data?","How would you test this flow?","How would you ship it?","How would you debug it?"]}`,
+		`{"questions":["你會點樣保護用戶資料？","你會點樣測試呢個流程？","你會點樣部署？","你會點樣排查問題？"]}`,
+	}}
+	s.Client = client
+	items := decoded[[]api.Idea](t, request(t, h, "GET", "/api/roles/"+boot.ActiveRoleId+"/ideas", nil, 200))
+	detail := decoded[api.IdeaDetail](t, request(t, h, "POST", "/api/ideas/"+items[0].Id+"/questions/generate", api.QuestionGeneration{Mode: api.Initial, OperationId: uuid.NewString()}, 200))
+	if client.Calls != 2 {
+		t.Fatalf("expected one language retry, got %d provider calls", client.Calls)
+	}
+	if len(client.Messages) != 3 || client.Messages[2].Content != conversations.QuestionsLanguageReminder {
+		t.Fatal("language retry did not append the reminder")
+	}
+	for _, q := range detail.Questions {
+		if !conversations.AllCantonese([]string{q.Question}) {
+			t.Fatalf("saved question is not Cantonese: %q", q.Question)
+		}
+	}
+}
+func TestQuestionsRejectWrongLanguageWithoutSaving(t *testing.T) {
+	s, h := fixture(t)
+	boot := seed(t, h)
+	configure(t, h)
+	english := `{"questions":["How would you protect user data?","How would you test this flow?","How would you ship it?","How would you debug it?"]}`
+	client := &recordingClient{Content: &english}
+	s.Client = client
+	before, _ := s.Store.Read()
+	items := decoded[[]api.Idea](t, request(t, h, "GET", "/api/roles/"+boot.ActiveRoleId+"/ideas", nil, 200))
+	request(t, h, "POST", "/api/ideas/"+items[0].Id+"/questions/generate", api.QuestionGeneration{Mode: api.Initial, OperationId: uuid.NewString()}, 400)
+	if client.Calls != 2 {
+		t.Fatalf("expected a single retry before failing, got %d provider calls", client.Calls)
+	}
+	after, _ := s.Store.Read()
+	if len(after.Questions) != len(before.Questions) {
+		t.Fatal("wrong-language questions were saved")
 	}
 }
 func TestTransactionRollbackOnInjectedStorageFailure(t *testing.T) {
@@ -379,6 +426,12 @@ func TestParsers(t *testing.T) {
 	q, e := conversations.DecodeQuestions(`{"questions":["  "," a ","b"]}`, 1)
 	if e != nil || len(q) != 1 || q[0] != "a" {
 		t.Fatal(q, e)
+	}
+	if conversations.AllCantonese([]string{"How would you design this?"}) || conversations.AllCantonese(nil) {
+		t.Fatal("detected Cantonese in English text")
+	}
+	if !conversations.AllCantonese([]string{"你會點樣用 AVPlayer 處理 background playback?"}) {
+		t.Fatal("rejected Cantonese with technical terms")
 	}
 }
 
@@ -541,7 +594,7 @@ func TestAnswerFailureAndCancelledOperations(t *testing.T) {
 	if st.Questions[pair.Id].Answer != "" || st.Questions[pair.Id].Status != "notStarted" || st.Ideas[ideaID].Status != "notStarted" {
 		t.Fatal("empty answer mutated stored content")
 	}
-	if client.Messages[0].Content != conversations.AnswerSystem || client.Messages[1].Content != "Role: "+detail.Role.Name+"\nIdea: "+detail.Idea.Summary+"\nQuestion: "+pair.Question {
+	if client.Messages[0].Content != conversations.AnswerSystem || client.Messages[1].Content != "Role: "+detail.Role.Name+"\nIdea: "+detail.Idea.Summary+"\nQuestion: "+pair.Question+"\nWrite the answer in Cantonese (Traditional Chinese, Hong Kong style)." {
 		t.Fatal("answer prompt differs from iOS contract")
 	}
 	ctx, cancel := context.WithCancel(context.Background())

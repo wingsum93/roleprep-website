@@ -385,6 +385,79 @@ func TestParsers(t *testing.T) {
 type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestOpenCodeGoEndpoint(t *testing.T) {
+	s, h := fixture(t)
+	id := agents.ProviderID("openCode")
+	assertDomain := func() {
+		t.Helper()
+		providers := decoded[[]api.Provider](t, request(t, h, "GET", "/api/providers", nil, 200))
+		for _, provider := range providers {
+			if provider.Id == id {
+				if provider.Domain != "opencode.ai" {
+					t.Fatalf("OpenCode domain = %q, want opencode.ai", provider.Domain)
+				}
+				return
+			}
+		}
+		t.Fatal("OpenCode provider missing")
+	}
+	assertDomain()
+	st, err := s.Store.Read()
+	if err != nil {
+		t.Fatal(err)
+	}
+	st.Providers[id] = api.Provider{Id: id, Type: "openCode", Domain: "api.example.com"}
+	if err := s.Store.Save(st); err != nil {
+		t.Fatal(err)
+	}
+	assertDomain()
+
+	var requests []string
+	client := agents.HTTPProvider{Client: &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+		requests = append(requests, r.Method+" "+r.URL.String())
+		if r.Header.Get("Authorization") != "Bearer private-key" {
+			t.Fatal("request missing authorization")
+		}
+		if r.UserAgent() != "RolePrep" {
+			t.Fatal("request missing client identification")
+		}
+		response := `{"usage":{"rolling":{"status":"ok","percent":0}}}`
+		if r.Method == http.MethodPost {
+			if _, err := uuid.Parse(r.Header.Get("x-opencode-session")); err != nil {
+				t.Fatal("completion request missing session ID", err)
+			}
+			var body struct {
+				Model         string           `json:"model"`
+				Messages      []agents.Message `json:"messages"`
+				Stream        bool             `json:"stream"`
+				StreamOptions struct {
+					IncludeUsage bool `json:"include_usage"`
+				} `json:"stream_options"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Model != "test-model" || len(body.Messages) != 1 || body.Messages[0].Content != "question" {
+				t.Fatal("invalid chat completion body", err)
+			}
+			if !body.Stream || !body.StreamOptions.IncludeUsage || r.Header.Get("Accept") != "text/event-stream" {
+				t.Fatal("OpenCode completion must stream with usage")
+			}
+			response = `{"choices":[{"message":{"content":"answer"}}]}`
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(response)), Header: http.Header{}}, nil
+	})}}
+	s.Client = client
+	key := "private-key"
+	provider := decoded[api.Provider](t, request(t, h, "POST", "/api/providers/verify", api.ProviderDraft{Type: "openCode", Domain: "opencode.ai", ApiKey: &key}, 200))
+	completion, err := client.Complete(context.Background(), provider, key, "test-model", []agents.Message{{Role: "user", Content: "question"}})
+	if err != nil || completion.Content != "answer" {
+		t.Fatal(completion, err)
+	}
+	want := []string{"GET https://opencode.ai/inference/go/v1/usage", "POST https://opencode.ai/inference/go/openai/v1/chat/completions"}
+	if strings.Join(requests, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("requests = %v, want %v", requests, want)
+	}
+}
+
 func TestProviderResponseFormatsAndSanitizedErrors(t *testing.T) {
 	for _, typ := range []string{"chatGPT", "openRouter"} {
 		t.Run(typ, func(t *testing.T) {

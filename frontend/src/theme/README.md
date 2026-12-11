@@ -54,4 +54,5 @@ npm run test:e2e
 
 The browser checks compare explicit Dark with System in both device preferences,
 check the Forest override on desktop and mobile, and exercise the saved appearance
-setting in the full journey.
+setting in the full journey. The extracted visual reference is in
+`.stitch/DESIGN.md` at the repository root.

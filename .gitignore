@@ -14,6 +14,7 @@ bin/
 .env.*
 !.env.example
 data/
+.sqlite/
 .roleprep*
 *.db
 *.db-shm
@@ -42,7 +43,8 @@ logs/
 
 # Editors and operating systems
 .idea/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 *.swp
 *.swo
 *~

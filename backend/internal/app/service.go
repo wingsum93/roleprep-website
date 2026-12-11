@@ -53,10 +53,11 @@ func NewService(store *database.Store, key []byte, demo bool, client agents.Prov
 }
 func (s *Service) providers(st database.State) []api.Provider {
 	out := []api.Provider{}
-	for _, v := range []struct{ typ, name, domain string }{{"chatGPT", "ChatGPT", "api.openai.com"}, {"openRouter", "OpenRouter", "openrouter.ai"}, {"openCode", "OpenCode", "api.example.com"}, {"deepSeek", "DeepSeek", "api.deepseek.com"}, {"nvidia", "NVIDIA", "integrate.api.nvidia.com"}} {
+	for _, v := range []struct{ typ, name, domain string }{{"chatGPT", "ChatGPT", "api.openai.com"}, {"openRouter", "OpenRouter", "openrouter.ai"}, {"openCode", "OpenCode", "opencode.ai"}, {"deepSeek", "DeepSeek", "api.deepseek.com"}, {"nvidia", "NVIDIA", "integrate.api.nvidia.com"}} {
 		id := agents.ProviderID(v.typ)
 		p := api.Provider{Id: id, Type: v.typ, DisplayName: v.name, Domain: v.domain}
-		if saved, ok := st.Providers[id]; ok {
+		// OpenCode always uses Go, including providers saved with the old placeholder.
+		if saved, ok := st.Providers[id]; ok && v.typ != "openCode" {
 			p.Domain = saved.Domain
 		}
 		p.HasApiKey = len(st.Credentials[id]) > 0

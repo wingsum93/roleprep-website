@@ -1,10 +1,14 @@
 package agents
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"github.com/google/uuid"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/netip"
@@ -30,6 +34,9 @@ type ProviderClient interface {
 }
 type HTTPProvider struct{ Client *http.Client }
 
+// Non-streaming providers may not send headers until the full answer is ready.
+const RequestTimeout = 3 * time.Minute
+
 func IsPublicIP(ip net.IP) bool {
 	a, ok := netip.AddrFromSlice(ip)
 	if !ok {
@@ -47,7 +54,7 @@ func IsPublicIP(ip net.IP) bool {
 	return true
 }
 func SafeHTTPClient() *http.Client {
-	transport := &http.Transport{Proxy: nil, ResponseHeaderTimeout: 45 * time.Second, DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
+	transport := &http.Transport{Proxy: nil, ResponseHeaderTimeout: RequestTimeout, DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
 		host, port, err := net.SplitHostPort(address)
 		if err != nil || port != "443" {
 			return nil, fmt.Errorf("unsupported destination")
@@ -74,7 +81,18 @@ func SafeHTTPClient() *http.Client {
 		}
 		return nil, last
 	}}
-	return &http.Client{Timeout: 90 * time.Second, Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	return &http.Client{Timeout: RequestTimeout, Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+}
+
+func requestError(err error) error {
+	if errors.Is(err, context.Canceled) {
+		return tools.Bad("REQUEST_CANCELLED", "The request was cancelled.")
+	}
+	var timeout net.Error
+	if errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &timeout) && timeout.Timeout()) {
+		return tools.Bad("PROVIDER_TIMEOUT", "The provider took too long to respond. Try again or choose a faster model in Settings.")
+	}
+	return nil
 }
 
 var domainLabel = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$`)
@@ -108,6 +126,8 @@ func paths(typ string) (string, string) {
 		return "/v1/responses", "/v1/models"
 	case "openRouter":
 		return "/api/v1/chat/completions", "/api/v1/key"
+	case "openCode":
+		return "/inference/go/openai/v1/chat/completions", "/inference/go/v1/usage"
 	case "deepSeek":
 		return "/chat/completions", "/models"
 	default:
@@ -129,11 +149,23 @@ func (p HTTPProvider) request(ctx context.Context, provider api.Provider, key, m
 	}
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Accept", "application/json")
+	if provider.Type == "openCode" {
+		req.Header.Set("User-Agent", "RolePrep")
+		if method == http.MethodPost {
+			req.Header.Set("Accept", "text/event-stream")
+			// Each completion is an independent, single-turn conversation.
+			req.Header.Set("x-opencode-session", uuid.NewString())
+		}
+	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
 	resp, e := p.Client.Do(req)
 	if e != nil {
+		log.Printf("Provider %s request failed: %s", provider.Type, strings.ReplaceAll(e.Error(), key, "[redacted]"))
+		if err := requestError(e); err != nil {
+			return nil, err
+		}
 		return nil, tools.Bad("PROVIDER_UNREACHABLE", "Could not reach the provider. Check its public domain and your connection.")
 	}
 	defer resp.Body.Close()
@@ -147,7 +179,13 @@ func (p HTTPProvider) request(ctx context.Context, provider api.Provider, key, m
 			return nil, tools.Bad("PROVIDER_REQUEST_FAILED", fmt.Sprintf("The provider returned HTTP %d.", resp.StatusCode))
 		}
 	}
+	if strings.HasPrefix(resp.Header.Get("Content-Type"), "text/event-stream") {
+		return readChatStream(resp.Body)
+	}
 	b, e := io.ReadAll(io.LimitReader(resp.Body, 2*1024*1024+1))
+	if err := requestError(e); err != nil {
+		return nil, err
+	}
 	if e != nil || len(b) > 2*1024*1024 {
 		return nil, tools.Bad("INVALID_PROVIDER_RESPONSE", "Provider response could not be read.")
 	}
@@ -171,6 +209,11 @@ func (p HTTPProvider) Verify(ctx context.Context, provider api.Provider, key str
 func (p HTTPProvider) Complete(ctx context.Context, provider api.Provider, key, model string, messages []Message) (Completion, error) {
 	path, _ := paths(provider.Type)
 	body := map[string]any{"model": model, "messages": messages, "stream": false}
+	if provider.Type == "openCode" {
+		// Keep the upstream connection active while longer answers are generated.
+		body["stream"] = true
+		body["stream_options"] = map[string]any{"include_usage": true}
+	}
 	if provider.Type == "chatGPT" {
 		body = map[string]any{"model": model, "input": messages, "stream": false}
 	}
@@ -227,6 +270,65 @@ func (p HTTPProvider) Complete(ctx context.Context, provider api.Provider, key, 
 		return Completion{}, tools.Bad("EMPTY_GENERATED_CONTENT", "The provider returned no text.")
 	}
 	return r, nil
+}
+
+// readChatStream buffers a complete upstream answer before it can be saved.
+// A missing terminal event must never turn a partial answer into saved content.
+func readChatStream(body io.Reader) ([]byte, error) {
+	const maxBytes = 2 * 1024 * 1024
+	limited := &io.LimitedReader{R: body, N: maxBytes + 1}
+	scanner := bufio.NewScanner(limited)
+	scanner.Buffer(make([]byte, 4096), maxBytes+1)
+	var content strings.Builder
+	var usage json.RawMessage
+	var data []string
+	invalid := func() ([]byte, error) {
+		return nil, tools.Bad("INVALID_PROVIDER_RESPONSE", "The provider returned an incomplete or invalid response. Try again.")
+	}
+	for scanner.Scan() {
+		line := scanner.Text()
+		if strings.HasPrefix(line, "data:") {
+			data = append(data, strings.TrimPrefix(strings.TrimPrefix(line, "data:"), " "))
+			continue
+		}
+		if line != "" || len(data) == 0 {
+			continue
+		}
+		payload := strings.Join(data, "\n")
+		data = nil
+		if limited.N <= 0 {
+			return invalid()
+		}
+		if payload == "[DONE]" {
+			return json.Marshal(map[string]any{"choices": []any{map[string]any{"message": Message{Role: "assistant", Content: content.String()}}}, "usage": usage})
+		}
+		var chunk struct {
+			Choices []struct {
+				Index int     `json:"index"`
+				Delta Message `json:"delta"`
+			} `json:"choices"`
+			Usage json.RawMessage `json:"usage"`
+			Error json.RawMessage `json:"error"`
+		}
+		if json.Unmarshal([]byte(payload), &chunk) != nil {
+			return invalid()
+		}
+		if len(chunk.Error) > 0 && string(chunk.Error) != "null" {
+			return nil, tools.Bad("PROVIDER_REQUEST_FAILED", "The provider could not finish generating the answer. Try again.")
+		}
+		for _, choice := range chunk.Choices {
+			if choice.Index == 0 {
+				content.WriteString(choice.Delta.Content)
+			}
+		}
+		if len(chunk.Usage) > 0 && string(chunk.Usage) != "null" {
+			usage = chunk.Usage
+		}
+	}
+	if err := requestError(scanner.Err()); err != nil {
+		return nil, err
+	}
+	return invalid()
 }
 
 // DemoProvider is only wired when ROLEPREP_DEMO=true. It never sends network requests.

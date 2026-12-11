@@ -23,8 +23,6 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { api, operationId, unwrap, type Schema } from "../../api/client";
 import { useResource, useAction } from "../../hooks";
 import { useWorkspace } from "../../hooks/workspace";
@@ -43,7 +41,7 @@ import { AgentSwitcher } from "./agent-switcher";
 import { RoleSwitcher } from "./role-switcher";
 import { FormDialog } from "../../components/form-dialog";
 import { ConfirmationDialog } from "../../components/confirmation-dialog";
-import { QuestionTitle } from "./question-title";
+import { AnswerReader } from "./answer-reader";
 
 export function Onboarding() {
   const { reload } = useWorkspace();
@@ -917,71 +915,47 @@ export function AnswerPage() {
       </>
     );
   return (
-    <div className="answer-page">
-      <Link className="back-link" to={`/ideas/${ideaId}`}>
-        <ArrowLeft size={16} />
-        Back to questions
-      </Link>
-      <div className="sticky-question">
-        <span className="eyebrow">THE QUESTION</span>
-        <QuestionTitle key={questionId} question={d.question.question} />
-      </div>
-      <p className="question-context">
-        {d.role.name}
-        <span> / </span>
-        {d.idea.title}
-      </p>
+    <AnswerReader
+      ideaId={ideaId}
+      question={d.question.question}
+      role={d.role.name}
+      topic={d.idea.title}
+      position={d.question.position}
+      answer={d.question.answer}
+    >
       <ErrorMessage message={action.error} onDismiss={action.clear} />
-      {d.question.answer ? (
-        <section className="answer-paper">
-          <div className="answer-label">
-            <Sparkles size={16} />
-            REFERENCE ANSWER
-            <span>
-              <Check size={13} />
-              Saved
-            </span>
-          </div>
-          <div className="markdown">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {d.question.answer}
-            </ReactMarkdown>
-          </div>
-          <p className="answer-footnote">
-            A reference to learn from, not a measure of your proficiency.
-          </p>
-        </section>
-      ) : action.busy ? (
-        <Loading label="Generating a thoughtful reference answer…" />
-      ) : (
-        <Empty
-          title="A useful starting point for your answer"
-          action={
-            <Button
-              onClick={() =>
-                void action.run(async () => {
-                  await unwrap(
-                    api.POST(
-                      "/api/ideas/{ideaId}/questions/{questionId}/answer",
-                      {
-                        params: { path: { ideaId, questionId } },
-                        body: { operationId: operationId() },
-                      },
-                    ),
-                  );
-                  resource.reload();
-                })
-              }
-            >
-              <Sparkles size={17} />
-              Generate answer
-            </Button>
-          }
-        >
-          Generate a structured reference answer in Cantonese. It will be saved
-          here for your next visit.
-        </Empty>
-      )}
-    </div>
+      {!d.question.answer &&
+        (action.busy ? (
+          <Loading label="Generating a thoughtful reference answer…" />
+        ) : (
+          <Empty
+            title="A useful starting point for your answer"
+            action={
+              <Button
+                onClick={() =>
+                  void action.run(async () => {
+                    await unwrap(
+                      api.POST(
+                        "/api/ideas/{ideaId}/questions/{questionId}/answer",
+                        {
+                          params: { path: { ideaId, questionId } },
+                          body: { operationId: operationId() },
+                        },
+                      ),
+                    );
+                    resource.reload();
+                  })
+                }
+              >
+                <Sparkles size={17} />
+                Generate answer
+              </Button>
+            }
+          >
+            Generate a structured reference answer in Cantonese. It will be
+            saved here for your next visit.
+          </Empty>
+        ))}
+    </AnswerReader>
   );
 }

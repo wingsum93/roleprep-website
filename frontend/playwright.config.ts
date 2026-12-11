@@ -12,7 +12,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       ROLEPREP_ADDR: "127.0.0.1:8088",
-      ROLEPREP_DB: `.roleprep-e2e-${process.pid}.db`,
+      ROLEPREP_DB: `../.sqlite/roleprep-e2e-${process.pid}.db`,
       ROLEPREP_DEMO: "true",
       ROLEPREP_ENCRYPTION_KEY: Buffer.alloc(32, 9).toString("base64"),
     },

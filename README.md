@@ -28,18 +28,26 @@ npm run server
 
 Open http://127.0.0.1:8080. Go serves the built React app, supports direct page URLs, and exposes the contract at `/openapi.json`.
 
-`npm run setup` creates a private `.env` without overwriting an existing file. The server script loads it. Keep `ROLEPREP_ENCRYPTION_KEY` unchanged to decrypt saved API keys; back up it and `data/roleprep.db` together while the server is stopped. Missing/invalid encryption configuration stops startup rather than silently storing plaintext.
+`npm run setup` creates a private `.env` without overwriting an existing file. The server script loads it. Local SQLite databases are stored in the ignored `.sqlite/` folder, which is created automatically. Keep `ROLEPREP_ENCRYPTION_KEY` unchanged to decrypt saved API keys; back up it and `.sqlite/roleprep.db` together while the server is stopped. Missing/invalid encryption configuration stops startup rather than silently storing plaintext.
 
-### Development reload
+For an existing installation using `data/roleprep.db`, stop the server, move the database and any matching `-wal`/`-shm` files into `.sqlite/`, and set `ROLEPREP_DB=.sqlite/roleprep.db` in `.env` before restarting. Keep the existing encryption key.
 
-The development command watches backend Go files, JSON assets, and `go.mod` /
-`go.sum`, recompiling and restarting the API after saves while keeping Vite
-running. It uses the existing `.env` and database. Ports 8080 and 5173 must be
-free, and `ROLEPREP_ADDR=127.0.0.1:8080` must match the Vite proxy. Starting
-twice reports that services are already running; stopping twice is harmless.
-The control socket is stored in the checkout's ignored `.cache/` directory.
+### VS Code development tasks
 
-A standalone `npm run server` starts the API once without watching for changes.
+After the initial `npm ci` and `npm run setup`, open this repository folder in VS Code. Use **Tasks: Run Task** from the Command Palette:
+
+- **RolePrep: Start Dev** starts the Go API and Vite together, with both logs in a dedicated terminal. It is also the default build task (**Shift+Cmd+B** on macOS).
+- **RolePrep: Stop Dev** stops both services and their child processes. **Ctrl+C** in the Start task terminal also stops both.
+
+Vite updates the frontend automatically. Start Dev also watches backend Go files,
+JSON assets, and `go.mod` / `go.sum`, recompiling and restarting the API after saves
+while keeping Vite running. Use port 5173 for development; port 8080 serves the
+last production build. A standalone `npm run server` starts the API once and does
+not watch for changes.
+
+Open http://127.0.0.1:5173 once the terminal prints `[RolePrep] Ready`. These tasks require `ROLEPREP_ADDR=127.0.0.1:8080` in `.env` to match the Vite proxy. Ports 8080 and 5173 must be free; the tasks never terminate an unrelated service using those ports. Starting twice reports that the services are already running; stopping twice is harmless. If either service fails, the other is stopped as well.
+
+The tasks use your existing `.env` and database, do not install dependencies, and do not start automatically when the folder opens. The control socket is local to this checkout under the ignored `.cache/` directory. Only services launched by Start Dev are controlled; manually launched servers remain separate. You can also run `node scripts/dev.mjs start` and `node scripts/dev.mjs stop` from a terminal.
 
 ## Demonstration mode
 
@@ -54,7 +62,8 @@ Change the preset import in `frontend/src/theme/index.css` to switch the whole
 website from the original blue theme to the included Forest theme. Both presets
 support the existing Light, Dark, and System appearance settings. Typography,
 radii, motion, and shared layout widths are in `tokens.css`; colors and shadows
-are in `presets/`.
+are in `presets/`. See [the extracted design reference](.stitch/DESIGN.md) for the
+visual system.
 
 ## API contract workflow
 
@@ -121,6 +130,7 @@ The root `package.json` provides npm workspace shortcuts; frontend dependencies 
 
 Bundled assets are the exact iOS presets and a copied model catalog from the local LLMKit source, captured 2026-12-11. Catalog entries reflect that snapshot, not verified live model availability. `docs/` contains the original conversion analysis, build prompt, and architecture decisions.
 
+The OpenCode catalog is supplemented with chat models from the [OpenCode Go model list API](https://opencode.ai/inference/go/v1/models), captured 2026-12-11. It excludes decision and embedding models. [OpenCode Go](https://opencode.ai/docs/console/go/) translates text models to the OpenAI-compatible chat completions API used by this app. Availability still depends on your Go plan and workspace settings; the bundled list is not refreshed at runtime.
 
 ## Docker
 
@@ -129,7 +139,7 @@ npm run setup
 docker compose up --build
 ```
 
-Open http://127.0.0.1:8080. A multi-stage image builds the frontend and Go API, then Go serves both in one container. Compose publishes only on the host loopback interface. Container mode permits binding to an unspecified address inside the container; HTTP host and origin restrictions remain enabled. The encryption key comes from the root `.env`, and SQLite data persists in the `roleprep-data` Docker volume. This volume is separate from your local `data/roleprep.db`; keep its backup together with the same encryption key.
+Open http://127.0.0.1:8080. A multi-stage image builds the frontend and Go API, then Go serves both in one container. Compose publishes only on the host loopback interface. Container mode permits binding to an unspecified address inside the container; HTTP host and origin restrictions remain enabled. The encryption key comes from the root `.env`, and SQLite data persists in the `roleprep-data` Docker volume. This volume is separate from your local `.sqlite/roleprep.db`; keep its backup together with the same encryption key.
 
 Set `ROLEPREP_PORT` to change the host port. `docker compose down` stops the app while retaining its volume. Image builds exclude local credentials, databases, dependencies, and test output.
 

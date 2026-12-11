@@ -28,4 +28,13 @@
   --story-muted: light-dark(#728f7b, #aabfb0);
   --paper-spine: light-dark(#bfd8c5, #5e9976);
   --paper-heading: light-dark(#355b41, #d2ead9);
+  --reader-bg: light-dark(#f2f4ed, #1b211d);
+  --reader-paper: light-dark(#fffef9, #252b26);
+  --reader-ink: light-dark(#3f463f, #dfe5dc);
+  --reader-muted: light-dark(#747c72, #a3ada2);
+  --reader-line: light-dark(#e5e8de, #384238);
+  --reader-soft: light-dark(#f2f4ec, #2b332c);
+  --reader-accent: light-dark(#6f8a63, #b6cfa9);
+  --reader-accent-soft: light-dark(#e6eedd, #33402f);
+  --reader-glow: light-dark(#f4f8ea, #25302a);
 }

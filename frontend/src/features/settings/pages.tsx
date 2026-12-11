@@ -228,7 +228,6 @@ export function Providers() {
   const { boot, reload } = useWorkspace();
   const action = useAction();
   const [selected, setSelected] = useState("openRouter");
-  const [domain, setDomain] = useState("");
   const [key, setKey] = useState("");
   const [notice, setNotice] = useState("");
   const voiceOnly =
@@ -238,7 +237,6 @@ export function Providers() {
   );
   const p = providers.find((p) => p.type === selected) ?? providers[0];
   useEffect(() => {
-    setDomain(p?.domain ?? "");
     setKey("");
   }, [p?.id, p?.domain, p?.hasApiKey]);
   if (!p)
@@ -248,6 +246,7 @@ export function Providers() {
       </Empty>
     );
   const provider = p;
+  const domain = provider.domain;
   return (
     <>
       <Link
@@ -336,17 +335,15 @@ export function Providers() {
             <Field.Root>
               <Field.Label>Endpoint domain</Field.Label>
               <Input
-                readOnly={p.hasApiKey}
+                readOnly
                 required
-                placeholder="api.openai.com"
-                onChange={(e) => setDomain(e.target.value)}
                 value={domain}
                 autoCapitalize="none"
                 autoCorrect="off"
               />
               <Field.HelperText>
-                Use the domain only. Requests use HTTPS and provider-specific
-                paths.
+                This endpoint is managed by the server and cannot be changed
+                here. Requests use HTTPS and provider-specific paths.
               </Field.HelperText>
             </Field.Root>
             <Field.Root>

@@ -50,6 +50,16 @@
   --spark-bg: light-dark(#efcc84, #bc9349);
   --spark-ink: light-dark(#755c30, #241c0d);
   --paper-note: light-dark(#9299a2, #a0aec0);
+  --reader-bg: light-dark(#f2eee3, #1e2220);
+  --reader-paper: light-dark(#fffdf7, #272c28);
+  --reader-ink: light-dark(#3f413a, #e1e2d8);
+  --reader-muted: light-dark(#7c7d70, #a9b0a3);
+  --reader-line: light-dark(#ebe5d7, #3a423a);
+  --reader-soft: light-dark(#f5efe3, #2f3530);
+  --reader-accent: light-dark(#a07c48, #cbb07d);
+  --reader-accent-soft: light-dark(#f1e7d2, #3d3a2d);
+  --reader-glow: light-dark(#fff7e5, #334038);
+  --reader-shadow: 0 6px 40px light-dark(#5b50320a, #00000016);
 
   /* Provider identities stay recognizable across site palettes. */
   --provider-chatgpt-bg: #e2eeea;

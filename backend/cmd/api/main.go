@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"roleprep/internal/agents"
 	"roleprep/internal/app"
 	"roleprep/internal/database"
 	"syscall"
@@ -27,7 +28,7 @@ func run() error {
 	}
 	dbPath := os.Getenv("ROLEPREP_DB")
 	if dbPath == "" {
-		dbPath = "../data/roleprep.db"
+		dbPath = "../.sqlite/roleprep.db"
 	}
 	store, err := database.OpenStore(dbPath)
 	if err != nil {
@@ -50,7 +51,7 @@ func run() error {
 	if err := validateListenAddress(addr, os.Getenv("ROLEPREP_CONTAINER") == "true"); err != nil {
 		return err
 	}
-	server := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 60 * time.Second}
+	server := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: agents.RequestTimeout + 30*time.Second, IdleTimeout: 60 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {

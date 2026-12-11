@@ -3,7 +3,13 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Modal } from "../../components/modal";
 import { Button } from "../../components/ui";
 
-export function QuestionTitle({ question }: { question: string }) {
+export function QuestionTitle({
+  question,
+  reading = false,
+}: {
+  question: string;
+  reading?: boolean;
+}) {
   const viewportRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const copyRef = useRef<HTMLButtonElement>(null);
@@ -39,9 +45,15 @@ export function QuestionTitle({ question }: { question: string }) {
     <>
       <Heading
         as="h1"
-        fontSize={{ base: "var(--font-size-18)", md: "var(--font-size-20)" }}
-        lineHeight="var(--line-height-1-5)"
-        letterSpacing="var(--tracking-negative-0-35)"
+        fontFamily={reading ? "var(--font-reading)" : "var(--font-heading)"}
+        fontSize={
+          reading
+            ? { base: "26px", md: "34px" }
+            : { base: "var(--font-size-18)", md: "var(--font-size-20)" }
+        }
+        fontWeight={reading ? "500" : undefined}
+        lineHeight={reading ? "1.65" : "var(--line-height-1-5)"}
+        letterSpacing={reading ? "0" : "var(--tracking-negative-0-35)"}
       >
         <ChakraButton
           unstyled
@@ -76,16 +88,17 @@ export function QuestionTitle({ question }: { question: string }) {
             ref={viewportRef}
             display="block"
             overflow="hidden"
-            whiteSpace="nowrap"
+            whiteSpace={reading ? "normal" : "nowrap"}
           >
             <Box
               as="span"
               ref={textRef}
               data-question-text=""
               display="inline-block"
-              w="max-content"
+              w={reading ? "auto" : "max-content"}
+              overflowWrap={reading ? "anywhere" : undefined}
               animation={
-                overflow > 0
+                !reading && overflow > 0
                   ? `question-marquee ${Math.max(6, overflow / 35 + 2)}s linear infinite alternate`
                   : "none"
               }

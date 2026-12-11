@@ -736,9 +736,15 @@ main {
   padding: 20px 0;
   border-bottom: 1px solid var(--line);
 }
-.sticky-question h1 {
-  font-size: clamp(21px, 2.5vw, 29px);
-  line-height: 1.6;
+@keyframes question-marquee {
+  0%,
+  10% {
+    transform: translateX(0);
+  }
+  90%,
+  100% {
+    transform: translateX(var(--question-marquee-offset));
+  }
 }
 .sticky-question .eyebrow {
   margin-bottom: 9px;
@@ -1914,9 +1920,6 @@ fieldset {
   }
   .answer-paper {
     padding: 23px;
-  }
-  .sticky-question h1 {
-    font-size: 22px;
   }
   .role-option {
     padding: 20px;

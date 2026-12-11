@@ -31,6 +31,7 @@ import {
   TextLink,
 } from "../../components/ui";
 import { statusLabel } from "../../components/format";
+import { QuestionTitle } from "./question-title";
 
 export function Onboarding() {
   const { reload } = useWorkspace();
@@ -889,7 +890,7 @@ export function AnswerPage() {
       </Link>
       <div className="sticky-question">
         <span className="eyebrow">THE QUESTION</span>
-        <h1>{d.question.question}</h1>
+        <QuestionTitle key={questionId} question={d.question.question} />
       </div>
       <p className="question-context">
         {d.role.name}

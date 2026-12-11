@@ -11,16 +11,13 @@ Requirements: Go 1.26+, Node.js 24+, npm, and a C compiler for SQLite's Go drive
 ```sh
 npm ci
 npm run setup
-npm run server
-```
-
-In another terminal:
-
-```sh
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Vite proxies `/api` to the Go server at port 8080.
+Open http://127.0.0.1:5173. This starts Vite and the Go API together, with frontend
+hot reload and backend auto-restart. Vite proxies `/api` to port 8080. Press
+Ctrl+C to stop both, or run `npm run dev:stop` from another terminal. Use
+`npm run dev:web` only when you want to run Vite separately.
 
 For a single-server production build:
 
@@ -33,11 +30,31 @@ Open http://127.0.0.1:8080. Go serves the built React app, supports direct page 
 
 `npm run setup` creates a private `.env` without overwriting an existing file. The server script loads it. Keep `ROLEPREP_ENCRYPTION_KEY` unchanged to decrypt saved API keys; back up it and `data/roleprep.db` together while the server is stopped. Missing/invalid encryption configuration stops startup rather than silently storing plaintext.
 
+### Development reload
+
+The development command watches backend Go files, JSON assets, and `go.mod` /
+`go.sum`, recompiling and restarting the API after saves while keeping Vite
+running. It uses the existing `.env` and database. Ports 8080 and 5173 must be
+free, and `ROLEPREP_ADDR=127.0.0.1:8080` must match the Vite proxy. Starting
+twice reports that services are already running; stopping twice is harmless.
+The control socket is stored in the checkout's ignored `.cache/` directory.
+
+A standalone `npm run server` starts the API once without watching for changes.
+
 ## Demonstration mode
 
 Set `ROLEPREP_DEMO=true` in `.env` and restart the backend. The UI displays a demonstration banner. Use `demo-key` for a provider, then save an Agent 1 model. All generated content is simulated without external requests. Set it back to `false` and clear/re-enter any demo provider keys before using live providers. The default is real provider integration, with no fallback to fake responses.
 
-No API key is required to onboard into the four bundled preset roles or to read/edit saved content. For real generation, configure a provider and Agent 1 model under Settings. Agent 2/3 and voice model choices are saved preferences only.
+No API key is required to onboard into the four bundled preset roles or to read/edit saved content. For real generation, configure a provider and agent model under Settings. Use Switch agent beside Change role on Preparation to choose which configured agent powers ideas, questions, and reference answers. Agent 1 is selected by default; voice model choices are saved preferences only.
+
+## Website theme
+
+All shared design settings live in [`frontend/src/theme/`](frontend/src/theme/README.md).
+Change the preset import in `frontend/src/theme/index.css` to switch the whole
+website from the original blue theme to the included Forest theme. Both presets
+support the existing Light, Dark, and System appearance settings. Typography,
+radii, motion, and shared layout widths are in `tokens.css`; colors and shadows
+are in `presets/`.
 
 ## API contract workflow
 
@@ -54,6 +71,7 @@ Runtime requests are validated against OpenAPI, and API integration tests valida
 make check-generated
 make test
 npm run format:check
+node --test scripts/dev.test.mjs
 go -C backend vet ./...
 npm audit
 ```
@@ -102,6 +120,7 @@ The root `package.json` provides npm workspace shortcuts; frontend dependencies 
 `app` coordinates mutations under one lock and saves one SQLite transaction, preserving atomic replacements and operation deduplication across modules. `users` represents the local workspace owner and their preparation roles; it does not introduce accounts. `jobs` persists synchronous operation results; it does not introduce a background worker.
 
 Bundled assets are the exact iOS presets and a copied model catalog from the local LLMKit source, captured 2026-12-11. Catalog entries reflect that snapshot, not verified live model availability. `docs/` contains the original conversion analysis, build prompt, and architecture decisions.
+
 
 ## Docker
 

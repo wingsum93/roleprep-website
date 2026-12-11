@@ -197,16 +197,18 @@ type Selection struct {
 
 // Settings defines model for Settings.
 type Settings struct {
-	Agents     []Selection    `json:"agents"`
-	Appearance string         `json:"appearance"`
-	Voice      VoiceSelection `json:"voice"`
+	ActiveAgent string         `json:"activeAgent"`
+	Agents      []Selection    `json:"agents"`
+	Appearance  string         `json:"appearance"`
+	Voice       VoiceSelection `json:"voice"`
 }
 
 // SettingsPatch defines model for SettingsPatch.
 type SettingsPatch struct {
-	Appearance *string         `json:"appearance,omitempty"`
-	Selection  *Selection      `json:"selection,omitempty"`
-	Voice      *VoiceSelection `json:"voice,omitempty"`
+	ActiveAgent *string         `json:"activeAgent,omitempty"`
+	Appearance  *string         `json:"appearance,omitempty"`
+	Selection   *Selection      `json:"selection,omitempty"`
+	Voice       *VoiceSelection `json:"voice,omitempty"`
 }
 
 // Usage defines model for Usage.

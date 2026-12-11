@@ -15,6 +15,8 @@
     "format:check": "prettier --check src ../backend/api/openapi.json playwright.config.ts vite.config.ts"
   },
   "dependencies": {
+    "@chakra-ui/react": "^3.38.0",
+    "@emotion/react": "^11.14.0",
     "lucide-react": "^0.468.0",
     "openapi-fetch": "^0.15.0",
     "react": "^19.2.0",

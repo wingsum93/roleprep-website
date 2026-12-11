@@ -1,3 +1,12 @@
+import {
+  Button as ChakraButton,
+  IconButton,
+  Field,
+  Fieldset,
+  Input,
+  Textarea,
+  RadioGroup,
+} from "@chakra-ui/react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -5,7 +14,6 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Check,
-  ChevronDown,
   Circle,
   Command,
   Lightbulb,
@@ -22,8 +30,8 @@ import { useResource, useAction } from "../../hooks";
 import { useWorkspace } from "../../hooks/workspace";
 import {
   Button,
+  ButtonLink,
   CountInput,
-  Dialog,
   Empty,
   ErrorMessage,
   Loading,
@@ -31,6 +39,10 @@ import {
   TextLink,
 } from "../../components/ui";
 import { statusLabel } from "../../components/format";
+import { AgentSwitcher } from "./agent-switcher";
+import { RoleSwitcher } from "./role-switcher";
+import { FormDialog } from "../../components/form-dialog";
+import { ConfirmationDialog } from "../../components/confirmation-dialog";
 import { QuestionTitle } from "./question-title";
 
 export function Onboarding() {
@@ -131,31 +143,33 @@ export function Onboarding() {
                 <Button onClick={presets.reload}>Retry</Button>
               </>
             ) : (
-              <fieldset disabled={action.busy} className="preset-options">
-                <legend className="sr-only">Target role</legend>
+              <RadioGroup.Root
+                disabled={action.busy}
+                className="preset-options"
+                name="preset"
+                value={chosen}
+                onValueChange={({ value }) => value && setChosen(value)}
+              >
+                <RadioGroup.Label className="sr-only">
+                  Target role
+                </RadioGroup.Label>
                 {presets.data?.map((p) => (
-                  <label
+                  <RadioGroup.Item
+                    value={p.id}
                     className={`preset-option ${chosen === p.id ? "selected" : ""}`}
                     key={p.id}
                   >
-                    <input
-                      type="radio"
-                      name="preset"
-                      checked={chosen === p.id}
-                      onChange={() => setChosen(p.id)}
-                    />
-                    <span>
+                    <RadioGroup.ItemHiddenInput />
+                    <RadioGroup.ItemText as="span">
                       <strong>{p.name}</strong>
                       <small>
                         {p.targetLevel} · {p.ideas.length} preparation ideas
                       </small>
-                    </span>
-                    <span className="radio-mark">
-                      {chosen === p.id && <Check size={13} />}
-                    </span>
-                  </label>
+                    </RadioGroup.ItemText>
+                    <RadioGroup.ItemIndicator className="radio-mark" />
+                  </RadioGroup.Item>
                 ))}
-              </fieldset>
+              </RadioGroup.Root>
             )}
             <ErrorMessage message={action.error} />
             <div className="form-actions">
@@ -240,9 +254,10 @@ export function Home() {
         title="Your interview preparation."
         description="A focused workspace for the role you want next."
         actions={
-          <Link className="button secondary" to="/roles">
-            Change role <ChevronDown size={16} />
-          </Link>
+          <>
+            <RoleSwitcher disabled={action.busy} />
+            <AgentSwitcher disabled={action.busy} />
+          </>
         }
       />
       <section className="role-banner">
@@ -257,13 +272,15 @@ export function Home() {
             {role.focusDescription || "Your own focused preparation plan."}
           </p>
         </div>
-        <Link
-          className="role-switch"
-          to="/roles"
-          aria-label="Change target role"
-        >
-          <ArrowUpRight size={21} />
-        </Link>
+        <IconButton unstyled asChild>
+          <Link
+            className="role-switch"
+            to="/roles"
+            aria-label="Change target role"
+          >
+            <ArrowUpRight size={21} />
+          </Link>
+        </IconButton>
       </section>
       <div className="section-heading">
         <div>
@@ -274,22 +291,24 @@ export function Home() {
           </h2>
         </div>
         <div className="toolbar">
-          <button
+          <ChakraButton
+            unstyled
             className={`quiet-button ${editing ? "selected" : ""}`}
             onClick={() => setEditing((v) => !v)}
             disabled={!resource.data?.length || action.busy}
           >
             <Pencil size={16} />
             {editing ? "Done editing" : "Edit ideas"}
-          </button>
-          <button
+          </ChakraButton>
+          <ChakraButton
+            unstyled
             className="quiet-button"
             onClick={() => setCounts(true)}
             disabled={action.busy}
           >
             <SlidersHorizontal size={16} />
             Counts
-          </button>
+          </ChakraButton>
           <Button
             disabled={action.busy}
             onClick={() =>
@@ -364,21 +383,24 @@ export function Home() {
                   {idea.difficulty}
                 </span>
                 {editing ? (
-                  <button
+                  <ChakraButton
+                    unstyled
                     className="icon-button"
                     aria-label={`Edit ${idea.title}`}
                     onClick={() => setEditor(idea)}
                   >
                     <Pencil size={17} />
-                  </button>
+                  </ChakraButton>
                 ) : (
-                  <Link
-                    className="circle-link"
-                    aria-label={`Open ${idea.title}`}
-                    to={`/ideas/${idea.id}`}
-                  >
-                    <ArrowUpRight size={18} />
-                  </Link>
+                  <IconButton unstyled asChild>
+                    <Link
+                      className="circle-link"
+                      aria-label={`Open ${idea.title}`}
+                      to={`/ideas/${idea.id}`}
+                    >
+                      <ArrowUpRight size={18} />
+                    </Link>
+                  </IconButton>
                 )}
               </div>
             </article>
@@ -413,25 +435,23 @@ export function Home() {
         />
       )}{" "}
       {confirm && (
-        <Dialog
+        <ConfirmationDialog
           title="Replace preparation ideas?"
           onClose={() => setConfirm(false)}
-        >
-          <p>
-            This will replace all ideas for <strong>{role.name}</strong>,
-            including their saved questions and answers. Other roles stay
-            unchanged.
-          </p>
-          <p>Your current content is kept if generation fails.</p>
-          <div className="form-actions">
-            <Button secondary onClick={() => setConfirm(false)}>
-              Keep current ideas
-            </Button>
-            <Button onClick={() => void generate()}>
-              Replace with {role.ideaCount} ideas
-            </Button>
-          </div>
-        </Dialog>
+          onConfirm={() => void generate()}
+          busy={action.busy}
+          cancelLabel="Keep current ideas"
+          confirmLabel={`Replace with ${role.ideaCount} ideas`}
+          description={
+            <>
+              This will replace all ideas for <strong>{role.name}</strong>,
+              including their saved questions and answers. Other roles stay
+              unchanged.
+              <br />
+              Your current content is kept if generation fails.
+            </>
+          }
+        />
       )}
     </>
   );
@@ -449,49 +469,52 @@ function CountsDialog({
     [questionCount, setQuestions] = useState(role.questionCountPerIdea);
   const action = useAction();
   return (
-    <Dialog title="Preparation counts" onClose={onClose} busy={action.busy}>
-      <p>Choose how much to generate next. Saved content is unchanged.</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void action.run(async () => {
-            await unwrap(
-              api.PATCH("/api/roles/{roleId}/counts", {
-                params: { path: { roleId: role.id } },
-                body: { ideaCount, questionCountPerIdea: questionCount },
-              }),
-            );
-            onSaved();
-          });
-        }}
-      >
-        <fieldset disabled={action.busy}>
-          <div className="count-grid">
-            <CountInput
-              label="Idea count"
-              value={ideaCount}
-              onChange={setIdeas}
-              max={20}
-            />
-            <CountInput
-              label="Questions per idea"
-              value={questionCount}
-              onChange={setQuestions}
-              max={10}
-            />
-          </div>
-          <ErrorMessage message={action.error} />
-          <div className="form-actions">
-            <Button secondary onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit">
-              {action.busy ? "Saving…" : "Save counts"}
-            </Button>
-          </div>
-        </fieldset>
-      </form>
-    </Dialog>
+    <FormDialog
+      title="Preparation counts"
+      description="Choose how much to generate next. Saved content is unchanged."
+      onClose={onClose}
+      busy={action.busy}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void action.run(async () => {
+          await unwrap(
+            api.PATCH("/api/roles/{roleId}/counts", {
+              params: { path: { roleId: role.id } },
+              body: { ideaCount, questionCountPerIdea: questionCount },
+            }),
+          );
+          onSaved();
+        });
+      }}
+      footer={
+        <>
+          <Button secondary onClick={onClose} disabled={action.busy}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={action.busy}>
+            {action.busy ? "Saving…" : "Save counts"}
+          </Button>
+        </>
+      }
+    >
+      <Fieldset.Root disabled={action.busy}>
+        <div className="count-grid">
+          <CountInput
+            label="Idea count"
+            value={ideaCount}
+            onChange={setIdeas}
+            max={20}
+          />
+          <CountInput
+            label="Questions per idea"
+            value={questionCount}
+            onChange={setQuestions}
+            max={10}
+          />
+        </div>
+        <ErrorMessage message={action.error} />
+      </Fieldset.Root>
+    </FormDialog>
   );
 }
 function Editor({
@@ -507,51 +530,55 @@ function Editor({
     [summary, setSummary] = useState(idea.summary);
   const action = useAction();
   return (
-    <Dialog title="Edit preparation idea" onClose={onClose} busy={action.busy}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void action.run(async () => {
-            await unwrap(
-              api.PATCH("/api/ideas/{ideaId}", {
-                params: { path: { ideaId: idea.id } },
-                body: { title, summary },
-              }),
-            );
-            onSaved();
-          });
-        }}
-      >
-        <fieldset disabled={action.busy}>
-          <label>
-            Title
-            <input
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </label>
-          <label>
-            Summary
-            <textarea
-              rows={5}
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-            />
-          </label>
-          <small>Existing questions and answers will stay as they are.</small>
-          <ErrorMessage message={action.error} />
-          <div className="form-actions">
-            <Button secondary onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!title.trim()}>
-              {action.busy ? "Saving…" : "Save changes"}
-            </Button>
-          </div>
-        </fieldset>
-      </form>
-    </Dialog>
+    <FormDialog
+      title="Edit preparation idea"
+      description="Existing questions and answers will stay as they are."
+      onClose={onClose}
+      busy={action.busy}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void action.run(async () => {
+          await unwrap(
+            api.PATCH("/api/ideas/{ideaId}", {
+              params: { path: { ideaId: idea.id } },
+              body: { title, summary },
+            }),
+          );
+          onSaved();
+        });
+      }}
+      footer={
+        <>
+          <Button secondary onClick={onClose} disabled={action.busy}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={action.busy || !title.trim()}>
+            {action.busy ? "Saving…" : "Save changes"}
+          </Button>
+        </>
+      }
+    >
+      <Fieldset.Root disabled={action.busy}>
+        <Field.Root>
+          <Field.Label>Title</Field.Label>
+          <Input
+            data-autofocus
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>Summary</Field.Label>
+          <Textarea
+            rows={5}
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+          />
+        </Field.Root>
+        <ErrorMessage message={action.error} />
+      </Fieldset.Root>
+    </FormDialog>
   );
 }
 export function Roles({ create = false }: { create?: boolean }) {
@@ -566,16 +593,17 @@ export function Roles({ create = false }: { create?: boolean }) {
         title="Roles you're getting ready for."
         description="Each role has its own ideas, questions, and reference answers."
         actions={
-          <Link className="button" to="/roles/new">
+          <ButtonLink to="/roles/new">
             <Plus size={17} />
             Create role
-          </Link>
+          </ButtonLink>
         }
       />
       <ErrorMessage message={action.error} />
       <div className="role-list">
         {boot.roles.map((r) => (
-          <button
+          <ChakraButton
+            unstyled
             className={`role-option ${r.isActive ? "selected" : ""}`}
             key={r.id}
             disabled={action.busy}
@@ -608,7 +636,7 @@ export function Roles({ create = false }: { create?: boolean }) {
             ) : (
               <ArrowRight size={18} />
             )}
-          </button>
+          </ChakraButton>
         ))}
       </div>
       {create && (
@@ -650,71 +678,80 @@ function CreateRole({
     });
   }
   return (
-    <Dialog title="Create a target role" onClose={onClose} busy={action.busy}>
-      <p>Give your next chapter a direction.</p>
-      <form onSubmit={submit}>
-        <fieldset disabled={action.busy}>
-          <label>
-            Role name
-            <input
-              autoFocus
-              required
-              placeholder="e.g. Product Designer"
-              value={draft.name}
-              onChange={(e) => change("name", e.target.value)}
-            />
-          </label>
-          <label>
-            Target level
-            <input
-              required
-              placeholder="e.g. Senior, Staff, Lead"
-              value={draft.targetLevel}
-              onChange={(e) => change("targetLevel", e.target.value)}
-            />
-          </label>
-          <label>
+    <FormDialog
+      title="Create a target role"
+      description="Give your next chapter a direction."
+      onClose={onClose}
+      busy={action.busy}
+      onSubmit={submit}
+      footer={
+        <>
+          <Button secondary onClick={onClose} disabled={action.busy}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            disabled={
+              action.busy || !draft.name.trim() || !draft.targetLevel.trim()
+            }
+          >
+            {action.busy ? "Creating…" : "Create role"}
+          </Button>
+        </>
+      }
+    >
+      <Fieldset.Root disabled={action.busy}>
+        <Field.Root>
+          <Field.Label>Role name</Field.Label>
+          <Input
+            data-autofocus
+            required
+            placeholder="e.g. Product Designer"
+            value={draft.name}
+            onChange={(e) => change("name", e.target.value)}
+          />
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>Target level</Field.Label>
+          <Input
+            required
+            placeholder="e.g. Senior, Staff, Lead"
+            value={draft.targetLevel}
+            onChange={(e) => change("targetLevel", e.target.value)}
+          />
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>
             Focus description <span className="optional">optional</span>
-            <textarea
-              rows={3}
-              placeholder="What would you like to focus on?"
-              value={draft.focusDescription}
-              onChange={(e) => change("focusDescription", e.target.value)}
-            />
-          </label>
-          <div className="count-grid">
-            <CountInput
-              label="Idea count"
-              value={draft.ideaCount}
-              max={20}
-              onChange={(n) => change("ideaCount", n)}
-            />
-            <CountInput
-              label="Questions per idea"
-              value={draft.questionCountPerIdea}
-              max={10}
-              onChange={(n) => change("questionCountPerIdea", n)}
-            />
-          </div>
-          <small>
-            After creating, select the role to make it active. Ideas are
-            generated separately.
-          </small>
-          <ErrorMessage message={action.error} />
-          <div className="form-actions">
-            <Button secondary onClick={onClose}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={!draft.name.trim() || !draft.targetLevel.trim()}
-            >
-              {action.busy ? "Creating…" : "Create role"}
-            </Button>
-          </div>
-        </fieldset>
-      </form>
-    </Dialog>
+          </Field.Label>
+          <Textarea
+            rows={3}
+            placeholder="What would you like to focus on?"
+            value={draft.focusDescription}
+            onChange={(e) => change("focusDescription", e.target.value)}
+          />
+        </Field.Root>
+        <div className="count-grid">
+          <CountInput
+            label="Idea count"
+            value={draft.ideaCount}
+            max={20}
+            onChange={(n) => change("ideaCount", n)}
+          />
+          <CountInput
+            label="Questions per idea"
+            value={draft.questionCountPerIdea}
+            max={10}
+            onChange={(n) => change("questionCountPerIdea", n)}
+          />
+        </div>
+        <small>
+          After creating, select the role to make it active. Ideas are generated
+          separately.
+        </small>
+        <ErrorMessage message={action.error} />
+      </Fieldset.Root>
+    </FormDialog>
   );
 }
 export function IdeaPage() {
@@ -840,23 +877,20 @@ export function IdeaPage() {
         </div>
       )}
       {confirm && (
-        <Dialog
+        <ConfirmationDialog
           title="Replace these questions?"
           onClose={() => setConfirm(false)}
-        >
-          <p>
-            The current {d.questions.length} questions and their saved answers
-            will be replaced. Other ideas stay unchanged.
-          </p>
-          <div className="form-actions">
-            <Button secondary onClick={() => setConfirm(false)}>
-              Keep questions
-            </Button>
-            <Button onClick={() => void generate("replace")}>
-              Replace questions
-            </Button>
-          </div>
-        </Dialog>
+          onConfirm={() => void generate("replace")}
+          busy={action.busy}
+          cancelLabel="Keep questions"
+          confirmLabel="Replace questions"
+          description={
+            <>
+              The current {d.questions.length} questions and their saved answers
+              will be replaced. Other ideas stay unchanged.
+            </>
+          }
+        />
       )}
     </>
   );

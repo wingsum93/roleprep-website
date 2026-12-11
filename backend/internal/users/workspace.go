@@ -11,7 +11,7 @@ import (
 // DefaultSettings returns the preferences for the local workspace owner.
 // This private workspace does not implement user accounts.
 func DefaultSettings() api.Settings {
-	return api.Settings{Appearance: "system", Agents: []api.Selection{{Slot: "agent1"}, {Slot: "agent2"}, {Slot: "agent3"}}, Voice: api.VoiceSelection{ModelId: "openai/whisper-large-v3-turbo"}}
+	return api.Settings{ActiveAgent: "agent1", Appearance: "system", Agents: []api.Selection{{Slot: "agent1"}, {Slot: "agent2"}, {Slot: "agent3"}}, Voice: api.VoiceSelection{ModelId: "openai/whisper-large-v3-turbo"}}
 }
 func NewRole(d api.RoleDraft, active bool) (api.Role, error) {
 	name, level := strings.TrimSpace(d.Name), strings.TrimSpace(d.TargetLevel)

@@ -1102,6 +1102,9 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "activeAgent": {
+            "type": "string"
+          },
           "appearance": {
             "type": "string"
           },
@@ -1115,12 +1118,15 @@
             "$ref": "#/components/schemas/VoiceSelection"
           }
         },
-        "required": ["appearance", "agents", "voice"]
+        "required": ["activeAgent", "appearance", "agents", "voice"]
       },
       "SettingsPatch": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "activeAgent": {
+            "type": "string"
+          },
           "appearance": {
             "type": "string"
           },

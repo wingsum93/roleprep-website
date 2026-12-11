@@ -40,7 +40,7 @@ test('onboard, configure AI, study, reload, inspect history, and isolate roles',
   await page.getByRole('link', { name: 'Activity', exact: true }).click();
   await expect(page.locator('.event-row')).toHaveCount(3);
   await page.getByRole('link', { name: 'Preparation', exact: true }).click();
-  await page.getByRole('link', { name: 'Change role', exact: true }).click();
+  await page.getByRole('button', { name: 'Change role', exact: true }).click();
   await page.getByRole('link', { name: 'Create role', exact: true }).click();
   await page.getByLabel('Role name', { exact: true }).fill('Product Designer');
   await page.getByLabel('Target level', { exact: true }).fill('Senior');
@@ -53,8 +53,9 @@ test('onboard, configure AI, study, reload, inspect history, and isolate roles',
   await expect(page.locator('.markdown')).toContainText('建議回答');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('link', { name: 'Preparation', exact: true }).click();
-  await page.getByRole('link', { name: 'Change role', exact: true }).click();
-  await page.getByRole('button', { name: /Senior iOS Engineer/ }).click();
+  await page.getByRole('button', { name: 'Change role', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Change role', exact: true }).getByText('Senior iOS Engineer', { exact: true }).click();
+  await page.getByRole('dialog', { name: 'Change role', exact: true }).getByRole('button', { name: 'OK', exact: true }).click();
   await expect(page.locator('.idea-card')).toHaveCount(8);
   await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

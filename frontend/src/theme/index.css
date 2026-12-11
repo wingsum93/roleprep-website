@@ -1,0 +1,22 @@
+@import "./tokens.css";
+/* Change this import to "./presets/forest.css" to switch the whole site. */
+@import "./presets/roleprep.css";
+
+:root {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  accent-color: var(--primary);
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="system"] {
+  color-scheme: light dark;
+}

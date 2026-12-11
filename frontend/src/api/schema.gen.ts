@@ -367,11 +367,13 @@ export interface components {
             modelId: string;
         };
         Settings: {
+            activeAgent: string;
             appearance: string;
             agents: components["schemas"]["Selection"][];
             voice: components["schemas"]["VoiceSelection"];
         };
         SettingsPatch: {
+            activeAgent?: string;
             appearance?: string;
             selection?: components["schemas"]["Selection"];
             voice?: components["schemas"]["VoiceSelection"];

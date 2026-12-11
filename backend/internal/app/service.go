@@ -357,6 +357,16 @@ func (s *Service) execute(ctx context.Context, st *database.State, name string, 
 				}
 			}
 		}
+		if patch.ActiveAgent != nil {
+			slot := *patch.ActiveAgent
+			if slot != "agent1" && slot != "agent2" && slot != "agent3" {
+				return nil, tools.Bad("INVALID_SLOT", "Choose a valid agent.")
+			}
+			if _, _, _, e := s.selectedAgent(*st, slot); e != nil {
+				return nil, e
+			}
+			st.Settings.ActiveAgent = slot
+		}
 		if patch.Voice != nil {
 			sel := *patch.Voice
 			valid := false
@@ -378,9 +388,12 @@ func (s *Service) execute(ctx context.Context, st *database.State, name string, 
 	}
 }
 func (s *Service) selected(st database.State) (api.Provider, string, string, error) {
+	return s.selectedAgent(st, st.Settings.ActiveAgent)
+}
+func (s *Service) selectedAgent(st database.State, slot string) (api.Provider, string, string, error) {
 	var sel api.Selection
 	for _, v := range st.Settings.Agents {
-		if v.Slot == "agent1" {
+		if v.Slot == slot {
 			sel = v
 		}
 	}
@@ -393,7 +406,7 @@ func (s *Service) selected(st database.State) (api.Provider, string, string, err
 			return p, key, sel.ModelId, nil
 		}
 	}
-	return api.Provider{}, "", "", tools.Bad("PROVIDER_NOT_CONFIGURED", "Configure Agent 1 with a linked provider and model in Settings.")
+	return api.Provider{}, "", "", tools.Bad("PROVIDER_NOT_CONFIGURED", fmt.Sprintf("Configure %s with a linked provider and model in Settings.", strings.Replace(slot, "agent", "Agent ", 1)))
 }
 func (s *Service) generate(ctx context.Context, st *database.State, operation, roleID, ideaID, qID string, body []byte) (result any, err error) {
 	var provider api.Provider

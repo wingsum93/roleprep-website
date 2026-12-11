@@ -1,0 +1,31 @@
+/* Example alternate palette. Inherit common status, artwork, and provider tokens. */
+@import "./roleprep.css";
+
+:root {
+  --bg: light-dark(#f6f8f4, #17221d);
+  --surface: light-dark(#ffffff, #202f27);
+  --sidebar: light-dark(#eef2ec, #1b2922);
+  --ink: light-dark(#263c30, #e1eee5);
+  --muted: light-dark(#708477, #a0b8a8);
+  --line: light-dark(#dfe8df, #354c3e);
+  --primary: light-dark(#2d7054, #93d6b1);
+  --on-primary: light-dark(#ffffff, #122c20);
+  --accent: light-dark(#e9f3ec, #2a4435);
+  --soft: light-dark(#f0f4ef, #293c30);
+  --focus-ring: light-dark(#75af92, #a2e1bf);
+  --avatar-bg: light-dark(#e4eee5, #2a4435);
+  --avatar-ink: light-dark(#5e7b65, #b3dbc0);
+  --border-hover: light-dark(#a7cdb6, #5e9976);
+  --border-selected: light-dark(#8fbea1, #93d6b1);
+  --number-ink: light-dark(#9bae9f, #8fae98);
+  --separator-ink: light-dark(#9dae9e, #88a592);
+  --story-bg: light-dark(#e8f0e7, #1b3024);
+  --story-ink: light-dark(#3c654b, #b3dbc0);
+  --story-brand: light-dark(#284d35, #d8f0df);
+  --story-heading: light-dark(#284d35, #d8f0df);
+  --story-footer: light-dark(#7c9985, #99c4a7);
+  --story-eyebrow: light-dark(#6d947b, #a5d3b4);
+  --story-muted: light-dark(#728f7b, #aabfb0);
+  --paper-spine: light-dark(#bfd8c5, #5e9976);
+  --paper-heading: light-dark(#355b41, #d2ead9);
+}

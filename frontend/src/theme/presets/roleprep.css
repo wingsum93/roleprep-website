@@ -1,0 +1,70 @@
+/* RolePrep: cool blue workspace. Each pair is light, then dark. */
+:root {
+  --bg: light-dark(#f7f8fa, #171e29);
+  --surface: light-dark(#fff, #202a38);
+  --sidebar: light-dark(#f0f2f5, #1b2430);
+  --ink: light-dark(#263346, #e1e8f3);
+  --muted: light-dark(#758091, #a0aec0);
+  --line: light-dark(#e4e8ee, #344152);
+  --primary: light-dark(#315eb3, #8fb3f7);
+  --on-primary: light-dark(#fff, #14253d);
+  --accent: light-dark(#edf2fb, #293a57);
+  --soft: light-dark(#f1f4f8, #273343);
+  --green: light-dark(#388268, #9ccab3);
+  --focus-ring: light-dark(#81a4ec, #a5c4ff);
+  --connection-idle: light-dark(#aeb6c2, #718096);
+  --connection-linked: light-dark(#4a9276, #9ccab3);
+  --avatar-bg: light-dark(#e7ecf5, #293a57);
+  --avatar-ink: light-dark(#60718a, #b3c6e6);
+  --separator-ink: light-dark(#a2afc2, #8294ad);
+  --border-hover: light-dark(#b7c9e8, #6583b3);
+  --number-ink: light-dark(#a7b0bf, #8d9eb8);
+  --success-bg: light-dark(#eaf4ee, #243e36);
+  --success-ink: light-dark(#3c8063, #9ccab3);
+  --danger-bg: light-dark(#faefed, #412e2e);
+  --danger-ink: light-dark(#b55745, #e7a99c);
+  --score-dot: light-dark(#be9966, #d7b67e);
+  --note-ink: light-dark(#8b97a7, #a0aec0);
+  --error-border: light-dark(#efd0c9, #664741);
+  --error-ink: light-dark(#ab4e3f, #f3b5a8);
+  --error-bg: light-dark(#fdf4f0, #3a2928);
+  --overlay: light-dark(#14284170, #070d17b3);
+  --border-selected: light-dark(#a5bfeb, #8fb3f7);
+  --radio-border: light-dark(#bfc9d7, #64748b);
+  --warning-bg: light-dark(#fff2cc, #3c3420);
+  --warning-ink: light-dark(#795d19, #e6c983);
+  --story-bg: light-dark(#eaf0f9, #1c293e);
+  --story-ink: light-dark(#3d5d89, #b3c6e6);
+  --story-brand: light-dark(#273d60, #d8e5fa);
+  --story-footer: light-dark(#8094b2, #99aece);
+  --story-heading: light-dark(#293f61, #d8e5fa);
+  --story-eyebrow: light-dark(#7189aa, #a5bddd);
+  --story-muted: light-dark(#7588a4, #aabdd7);
+  --paper-bg: light-dark(#fffdf8, #273343);
+  --paper-border: light-dark(#e2dfd4, #435165);
+  --paper-spine: light-dark(#c6d5e8, #6583b3);
+  --paper-tape: light-dark(#cddccc90, #65807490);
+  --paper-label: light-dark(#a49c8e, #b4b8bd);
+  --paper-heading: light-dark(#364568, #d2def4);
+  --paper-line: light-dark(#e3e3df, #435165);
+  --spark-bg: light-dark(#efcc84, #bc9349);
+  --spark-ink: light-dark(#755c30, #241c0d);
+  --paper-note: light-dark(#9299a2, #a0aec0);
+
+  /* Provider identities stay recognizable across site palettes. */
+  --provider-chatgpt-bg: #e2eeea;
+  --provider-chatgpt-ink: #247568;
+  --provider-openrouter-bg: #e4eaf8;
+  --provider-openrouter-ink: #4564ad;
+  --provider-deepseek-bg: #e0e9fb;
+  --provider-deepseek-ink: #3473cb;
+  --provider-nvidia-bg: #eaf0d7;
+  --provider-nvidia-ink: #6d8e28;
+
+  --shadow: 0 16px 50px light-dark(#243a5714, #00000040);
+  --shadow-nav: 0 2px 4px light-dark(#28374c05, #00000014);
+  --shadow-connection: 0 0 0 3px light-dark(#6cab8c10, #9ccab31a);
+  --shadow-banner: 0 3px 6px light-dark(#33415502, #00000014);
+  --shadow-card-hover: 0 4px 12px light-dark(#233c5d05, #00000024);
+  --shadow-paper: 0 18px 30px light-dark(#46618c18, #00000040);
+}

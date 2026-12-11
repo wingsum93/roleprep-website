@@ -1,4 +1,12 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
+import {
+  Button as ChakraButton,
+  IconButton,
+  Field,
+  HStack,
+  NumberInput,
+  type ButtonProps,
+} from "@chakra-ui/react";
 import {
   ArrowRight,
   LoaderCircle,
@@ -6,31 +14,36 @@ import {
   AlertCircle,
   Sparkles,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, type To } from "react-router-dom";
 export function Button({
-  children,
-  onClick,
-  disabled,
   secondary = false,
+  className = "",
   type = "button",
-}: {
-  children: ReactNode;
-  onClick?: () => void;
-  disabled?: boolean;
-  secondary?: boolean;
-  type?: "button" | "submit";
-}) {
+  variant = secondary ? "outline" : "solid",
+  ...props
+}: ButtonProps & { secondary?: boolean; ref?: Ref<HTMLButtonElement> }) {
   return (
-    <button
+    <ChakraButton
+      {...props}
       type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={`button ${secondary ? "secondary" : ""}`}
-    >
-      {children}
-    </button>
+      variant={variant}
+      className={`button ${secondary ? "secondary" : ""} ${className}`}
+    />
   );
 }
+
+export function ButtonLink({
+  to,
+  children,
+  ...props
+}: ButtonProps & { to: To; secondary?: boolean }) {
+  return (
+    <Button {...props} asChild>
+      <Link to={to}>{children}</Link>
+    </Button>
+  );
+}
+
 export function ErrorMessage({
   message,
   onDismiss,
@@ -46,13 +59,14 @@ export function ErrorMessage({
         {message} <Link to="/settings">Check settings</Link>
       </span>
       {onDismiss && (
-        <button
+        <IconButton
+          unstyled
           className="icon-button"
           aria-label="Dismiss error"
           onClick={onDismiss}
         >
           <X size={16} />
-        </button>
+        </IconButton>
       )}
     </div>
   );
@@ -89,47 +103,6 @@ export function Empty({
     </div>
   );
 }
-export function Dialog({
-  title,
-  children,
-  onClose,
-  busy = false,
-}: {
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-  busy?: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    el?.showModal();
-    return () => el?.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="dialog-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!busy) onClose();
-      }}
-    >
-      <div className="dialog-head">
-        <h2 id="dialog-title">{title}</h2>
-        <button
-          className="icon-button"
-          aria-label="Close dialog"
-          disabled={busy}
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-      </div>
-      {children}
-    </dialog>
-  );
-}
 export function CountInput({
   label,
   value,
@@ -141,39 +114,89 @@ export function CountInput({
   onChange: (v: number) => void;
   max: number;
 }) {
+  const stepperStyle = {
+    minW: "38px",
+    minH: "42px",
+    border: 0,
+    bg: "var(--soft)",
+    color: "var(--ink)",
+    fontSize: "var(--font-size-17)",
+    cursor: "pointer",
+    _disabled: { opacity: 0.5, cursor: "not-allowed" },
+  };
   return (
-    <label>
-      {label}
-      <span className="count-input">
-        <button
-          type="button"
-          aria-label={`Decrease ${label}`}
-          disabled={value <= 1}
-          onClick={() => onChange(Math.max(1, value - 1))}
+    <Field.Root>
+      <Field.Label>{label}</Field.Label>
+      <NumberInput.Root
+        unstyled
+        w="100%"
+        min={1}
+        max={max}
+        step={1}
+        formatOptions={{ maximumFractionDigits: 0 }}
+        value={String(value)}
+        onValueChange={({ valueAsNumber }) =>
+          onChange(
+            Math.min(
+              max,
+              Math.max(
+                1,
+                Number.isFinite(valueAsNumber) ? Math.round(valueAsNumber) : 1,
+              ),
+            ),
+          )
+        }
+      >
+        <HStack
+          gap="0"
+          border="1px solid var(--line)"
+          borderRadius="var(--radius-7)"
+          overflow="hidden"
         >
-          −
-        </button>
-        <input
-          aria-label={label}
-          type="number"
-          min={1}
-          max={max}
-          value={value}
-          onChange={(e) =>
-            onChange(Math.min(max, Math.max(1, Number(e.target.value) || 1)))
-          }
-        />
-        <button
-          type="button"
-          aria-label={`Increase ${label}`}
-          disabled={value >= max}
-          onClick={() => onChange(Math.min(max, value + 1))}
-        >
-          +
-        </button>
-      </span>
-      <small>Between 1 and {max}</small>
-    </label>
+          <NumberInput.DecrementTrigger asChild>
+            <IconButton
+              unstyled
+              {...stepperStyle}
+              aria-label={`Decrease ${label}`}
+              disabled={value <= 1}
+            >
+              −
+            </IconButton>
+          </NumberInput.DecrementTrigger>
+          <NumberInput.Input
+            inputMode="numeric"
+            pattern="[0-9]+"
+            aria-label={label}
+            textAlign="center"
+            w="100%"
+            minW="0"
+            border="0"
+            borderRadius="0"
+            px="0"
+            py="10px"
+            bg="var(--surface)"
+            color="var(--ink)"
+            fontSize="var(--font-size-13)"
+            lineHeight="var(--line-height-1-5)"
+            _focusVisible={{
+              outline: "3px solid var(--focus-ring)",
+              outlineOffset: "-3px",
+            }}
+          />
+          <NumberInput.IncrementTrigger asChild>
+            <IconButton
+              unstyled
+              {...stepperStyle}
+              aria-label={`Increase ${label}`}
+              disabled={value >= max}
+            >
+              +
+            </IconButton>
+          </NumberInput.IncrementTrigger>
+        </HStack>
+      </NumberInput.Root>
+      <Field.HelperText>Between 1 and {max}</Field.HelperText>
+    </Field.Root>
   );
 }
 export function PageHeading({

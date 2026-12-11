@@ -1,5 +1,7 @@
 import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { ChakraProvider } from "@chakra-ui/react";
+import { chakraSystem } from "./theme/chakra";
 import {
   BrowserRouter,
   Navigate,
@@ -35,13 +37,28 @@ import {
   HistoryPage,
 } from "./features/settings/pages";
 import "./styles.css";
+
+function syncBrowserThemeColor() {
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  );
+  if (meta)
+    meta.content = getComputedStyle(document.documentElement).accentColor;
+}
+
 function App() {
   const resource = useResource("bootstrap", (signal) =>
     unwrap(api.GET("/api/bootstrap", { signal })),
   );
   const boot = resource.data;
   useEffect(() => {
-    if (boot) document.documentElement.dataset.theme = boot.settings.appearance;
+    if (!boot) return;
+    document.documentElement.dataset.theme = boot.settings.appearance;
+    syncBrowserThemeColor();
+    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+    preference.addEventListener("change", syncBrowserThemeColor);
+    return () =>
+      preference.removeEventListener("change", syncBrowserThemeColor);
   }, [boot]);
   if (resource.error)
     return (
@@ -92,7 +109,8 @@ function App() {
 function Shell() {
   const location = useLocation();
   const { boot } = React.useContext(Workspace)!;
-  const selection = boot.settings.agents.find((a) => a.slot === "agent1");
+  const activeAgent = boot.settings.activeAgent;
+  const selection = boot.settings.agents.find((a) => a.slot === activeAgent);
   const provider = boot.providers.find(
     (p) => p.id === selection?.providerId && p.hasApiKey,
   );
@@ -139,14 +157,19 @@ function Shell() {
               starts with a good question.
             </p>
           </div>
-          <NavLink className="connection" to="/settings/models/agent1">
+          <NavLink
+            className="connection"
+            to={`/settings/models/${activeAgent}`}
+          >
             <span className={`connection-dot ${provider ? "linked" : ""}`} />
             <span>
               <strong>
                 {provider ? provider.displayName : "Connect your AI"}
               </strong>
               <small>
-                {provider ? "Agent 1 connected" : "Choose a provider to begin"}
+                {provider
+                  ? `${activeAgent.replace("agent", "Agent ")} connected`
+                  : "Choose a provider to begin"}
               </small>
             </span>
             <ArrowUpRight size={16} />
@@ -192,8 +215,10 @@ function Shell() {
 }
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <ChakraProvider value={chakraSystem}>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ChakraProvider>
   </React.StrictMode>,
 );

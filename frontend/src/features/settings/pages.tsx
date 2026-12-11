@@ -1,3 +1,12 @@
+import {
+  Button as ChakraButton,
+  Field,
+  Fieldset,
+  Input,
+  RadioGroup,
+  InputGroup,
+  chakra,
+} from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -22,6 +31,7 @@ import { useWorkspace } from "../../hooks/workspace";
 import { useAction, useResource } from "../../hooks";
 import {
   Button,
+  ButtonLink,
   Empty,
   ErrorMessage,
   Loading,
@@ -65,7 +75,10 @@ export function Settings() {
         <div>
           <section className="settings-section">
             <h2>AI configuration</h2>
-            <p>Agent 1 powers all ideas, questions, and reference answers.</p>
+            <p>
+              {boot.settings.activeAgent.replace("agent", "Agent ")} powers all
+              ideas, questions, and reference answers.
+            </p>
             <div className="settings-card">
               {boot.settings.agents.map((s) => {
                 const model = modelName(
@@ -85,9 +98,9 @@ export function Settings() {
                     <div>
                       <strong>{s.slot.replace("agent", "Agent ")}</strong>
                       <small>
-                        {s.slot === "agent1"
+                        {s.slot === boot.settings.activeAgent
                           ? "Used for all generation"
-                          : "Saved configuration · not used for generation"}
+                          : "Saved configuration · switch from Preparation"}
                       </small>
                     </div>
                     <div className="setting-value">
@@ -139,7 +152,8 @@ export function Settings() {
                 const Icon =
                   theme === "system" ? Monitor : theme === "light" ? Sun : Moon;
                 return (
-                  <button
+                  <ChakraButton
+                    unstyled
                     key={theme}
                     disabled={action.busy}
                     aria-pressed={boot.settings.appearance === theme}
@@ -162,7 +176,7 @@ export function Settings() {
                       {theme.charAt(0).toUpperCase() + theme.slice(1)}
                     </span>
                     {boot.settings.appearance === theme && <Check size={15} />}
-                  </button>
+                  </ChakraButton>
                 );
               })}
             </div>
@@ -254,7 +268,8 @@ export function Providers() {
         aria-label="Provider choices"
       >
         {providers.map((v) => (
-          <button
+          <ChakraButton
+            unstyled
             key={v.id}
             disabled={action.busy}
             className={`provider-tile ${p.id === v.id ? "selected" : ""}`}
@@ -275,7 +290,7 @@ export function Providers() {
               />
               {v.hasApiKey ? "Key linked" : "Not connected"}
             </small>
-          </button>
+          </ChakraButton>
         ))}
       </div>
       <section className="provider-detail">
@@ -300,7 +315,7 @@ export function Providers() {
             It cannot be selected for generation.
           </div>
         )}
-        <form
+        <chakra.form
           onSubmit={(e) => {
             e.preventDefault();
             void action.run(async () => {
@@ -317,33 +332,33 @@ export function Providers() {
             });
           }}
         >
-          <fieldset disabled={action.busy}>
-            <label>
-              Endpoint domain
-              <input
+          <Fieldset.Root disabled={action.busy}>
+            <Field.Root>
+              <Field.Label>Endpoint domain</Field.Label>
+              <Input
                 readOnly={p.hasApiKey}
                 required
-                value={domain}
                 placeholder="api.openai.com"
+                onChange={(e) => setDomain(e.target.value)}
+                value={domain}
                 autoCapitalize="none"
                 autoCorrect="off"
-                onChange={(e) => setDomain(e.target.value)}
               />
-              <small>
+              <Field.HelperText>
                 Use the domain only. Requests use HTTPS and provider-specific
                 paths.
-              </small>
-            </label>
-            <label>
-              API key
+              </Field.HelperText>
+            </Field.Root>
+            <Field.Root>
+              <Field.Label>API key</Field.Label>
               {p.hasApiKey ? (
-                <input
+                <Input
                   readOnly
                   value="••••••••••••••••••••••••"
                   aria-label="Stored API key is masked"
                 />
               ) : (
-                <input
+                <Input
                   required
                   type="password"
                   aria-label="API key"
@@ -353,12 +368,12 @@ export function Providers() {
                   onChange={(e) => setKey(e.target.value)}
                 />
               )}
-              <small>
+              <Field.HelperText>
                 {p.hasApiKey
                   ? "Clear this key before connecting a replacement."
                   : "Verified before saving. Encrypted at rest."}
-              </small>
-            </label>
+              </Field.HelperText>
+            </Field.Root>
             <ErrorMessage message={action.error} />
             {notice && (
               <p className="success" role="status">
@@ -394,8 +409,8 @@ export function Providers() {
                 </Button>
               )}
             </div>
-          </fieldset>
-        </form>
+          </Fieldset.Root>
+        </chakra.form>
       </section>
       <p className="footnote">
         Key verification checks the provider connection. Access to individual
@@ -468,18 +483,18 @@ export function ModelPicker({ voice = false }: { voice?: boolean }) {
         description={
           voice
             ? "Save a transcription preference. Recording and transcription are not connected."
-            : slot === "agent1"
+            : slot === boot.settings.activeAgent
               ? "This model powers your ideas, questions, and reference answers."
-              : "Save a model preference. This slot is not used for generation."
+              : "Save a model, then choose this agent with Switch agent on Preparation."
         }
         actions={
-          <Link
-            className="button secondary"
+          <ButtonLink
+            secondary
             to={`/settings/providers${voice ? "?voice=true" : ""}`}
           >
             <KeyRound size={16} />
             Manage providers
-          </Link>
+          </ButtonLink>
         }
       />
       <ErrorMessage message={action.error} />
@@ -487,29 +502,48 @@ export function ModelPicker({ voice = false }: { voice?: boolean }) {
         <Empty
           title="First, connect a provider"
           action={
-            <Link
-              className="button"
-              to={`/settings/providers${voice ? "?voice=true" : ""}`}
-            >
+            <ButtonLink to={`/settings/providers${voice ? "?voice=true" : ""}`}>
               Connect a provider <ArrowRight size={16} />
-            </Link>
+            </ButtonLink>
           }
         >
           Your linked providers and supported models will appear here.
         </Empty>
       ) : (
         <>
-          <label className="search-field">
-            <Search size={18} />
-            <input
+          <InputGroup
+            mb="22px"
+            startElement={<Search size={18} />}
+            endElement={<span>2+ characters</span>}
+            startElementProps={{ color: "var(--muted)" }}
+            endElementProps={{
+              color: "var(--muted)",
+              fontSize: "var(--font-size-10)",
+            }}
+          >
+            <Input
+              pe="110px"
               aria-label="Search model IDs"
               placeholder="Search model IDs…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <span>2+ characters</span>
-          </label>
-          <div className="model-sections">
+          </InputGroup>
+          <RadioGroup.Root
+            className="model-sections"
+            aria-label={voice ? "Voice models" : "Chat models"}
+            name="model"
+            disabled={action.busy}
+            value={JSON.stringify([selection.providerId, selection.modelId])}
+            onValueChange={({ value }) => {
+              if (!value) return;
+              const [providerId, modelId] = JSON.parse(value) as [
+                string,
+                string,
+              ];
+              setSelection({ providerId, modelId });
+            }}
+          >
             {!visible.length && (
               <Empty title="No matching models">
                 Try another model ID or shorten your search.
@@ -517,7 +551,8 @@ export function ModelPicker({ voice = false }: { voice?: boolean }) {
             )}
             {visible.map((p) => (
               <section className="model-group" key={p.id}>
-                <button
+                <ChakraButton
+                  unstyled
                   className="model-group-heading"
                   aria-expanded={!collapsed.has(p.id)}
                   onClick={() =>
@@ -537,41 +572,34 @@ export function ModelPicker({ voice = false }: { voice?: boolean }) {
                     className={collapsed.has(p.id) ? "collapsed" : ""}
                     size={17}
                   />
-                </button>
+                </ChakraButton>
                 {!collapsed.has(p.id) && (
-                  <fieldset disabled={action.busy} className="model-options">
-                    <legend className="sr-only">{p.displayName} models</legend>
+                  <Fieldset.Root
+                    disabled={action.busy}
+                    className="model-options"
+                  >
+                    <Fieldset.Legend className="sr-only">
+                      {p.displayName} models
+                    </Fieldset.Legend>
                     {p.visibleModels.map((m) => (
-                      <label
+                      <RadioGroup.Item
+                        value={JSON.stringify([p.id, m.id])}
                         className={`model-option ${selection.providerId === p.id && selection.modelId === m.id ? "selected" : ""}`}
                         key={m.id}
                       >
-                        <input
-                          type="radio"
-                          name="model"
-                          checked={
-                            selection.providerId === p.id &&
-                            selection.modelId === m.id
-                          }
-                          onChange={() =>
-                            setSelection({ providerId: p.id, modelId: m.id })
-                          }
-                        />
-                        <span>
+                        <RadioGroup.ItemHiddenInput />
+                        <RadioGroup.ItemText as="span">
                           <strong>{m.displayName}</strong>
                           <code>{m.id}</code>
-                        </span>
-                        <span className="radio-mark">
-                          {selection.providerId === p.id &&
-                            selection.modelId === m.id && <Check size={12} />}
-                        </span>
-                      </label>
+                        </RadioGroup.ItemText>
+                        <RadioGroup.ItemIndicator className="radio-mark" />
+                      </RadioGroup.Item>
                     ))}
-                  </fieldset>
+                  </Fieldset.Root>
                 )}
               </section>
             ))}
-          </div>
+          </RadioGroup.Root>
           <div className="save-bar">
             <span>Selections are saved only when you choose Save.</span>
             <Button
@@ -636,9 +664,9 @@ export function HistoryPage() {
         <Empty
           title="Your preparation starts here"
           action={
-            <Link className="button" to="/home">
+            <ButtonLink to="/home">
               Explore your ideas <ArrowRight size={16} />
-            </Link>
+            </ButtonLink>
           }
         >
           When you generate ideas, questions, or reference answers, the activity

@@ -1,0 +1,1159 @@
+{
+  "chatGPT": [
+    {
+      "id": "gpt-4o-mini",
+      "displayName": "GPT-4o Mini"
+    },
+    {
+      "id": "gpt-4o",
+      "displayName": "GPT-4o"
+    }
+  ],
+  "deepSeek": [
+    {
+      "id": "deepseek-v4-flash",
+      "displayName": "DeepSeek V4 Flash"
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "displayName": "DeepSeek V4 Pro"
+    }
+  ],
+  "openRouter": [
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "displayName": "NVIDIA: Nemotron 3 Ultra (free)"
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "displayName": "NVIDIA: Nemotron 3 Ultra"
+    },
+    {
+      "id": "qwen/qwen3.7-max",
+      "displayName": "Qwen: Qwen3.7 Max"
+    },
+    {
+      "id": "openrouter/fusion",
+      "displayName": "OpenRouter: Fusion"
+    },
+    {
+      "id": "inclusionai/ring-2.6-1t",
+      "displayName": "inclusionAI: Ring-2.6-1T"
+    },
+    {
+      "id": "ibm-granite/granite-4.1-8b",
+      "displayName": "IBM: Granite 4.1 8B"
+    },
+    {
+      "id": "openrouter/owl-alpha",
+      "displayName": "Owl Alpha"
+    },
+    {
+      "id": "poolside/laguna-xs.2:free",
+      "displayName": "Poolside: Laguna XS.2 (free)"
+    },
+    {
+      "id": "poolside/laguna-m.1:free",
+      "displayName": "Poolside: Laguna M.1 (free)"
+    },
+    {
+      "id": "qwen/qwen3.6-max-preview",
+      "displayName": "Qwen: Qwen3.6 Max Preview"
+    },
+    {
+      "id": "deepseek/deepseek-v4-pro",
+      "displayName": "DeepSeek: DeepSeek V4 Pro"
+    },
+    {
+      "id": "deepseek/deepseek-v4-flash",
+      "displayName": "DeepSeek: DeepSeek V4 Flash"
+    },
+    {
+      "id": "inclusionai/ling-2.6-1t",
+      "displayName": "inclusionAI: Ling-2.6-1T"
+    },
+    {
+      "id": "tencent/hy3-preview",
+      "displayName": "Tencent: Hy3 preview"
+    },
+    {
+      "id": "xiaomi/mimo-v2.5-pro",
+      "displayName": "Xiaomi: MiMo-V2.5-Pro"
+    },
+    {
+      "id": "inclusionai/ling-2.6-flash",
+      "displayName": "inclusionAI: Ling-2.6-flash"
+    },
+    {
+      "id": "openrouter/pareto-code",
+      "displayName": "Pareto Code Router"
+    },
+    {
+      "id": "z-ai/glm-5.1",
+      "displayName": "Z.ai: GLM 5.1"
+    },
+    {
+      "id": "arcee-ai/trinity-large-thinking",
+      "displayName": "Arcee AI: Trinity Large Thinking"
+    },
+    {
+      "id": "kwaipilot/kat-coder-pro-v2",
+      "displayName": "Kwaipilot: KAT-Coder-Pro V2"
+    },
+    {
+      "id": "minimax/minimax-m2.7",
+      "displayName": "MiniMax: MiniMax M2.7"
+    },
+    {
+      "id": "z-ai/glm-5-turbo",
+      "displayName": "Z.ai: GLM 5 Turbo"
+    },
+    {
+      "id": "nvidia/nemotron-3-super-120b-a12b:free",
+      "displayName": "NVIDIA: Nemotron 3 Super (free)"
+    },
+    {
+      "id": "nvidia/nemotron-3-super-120b-a12b",
+      "displayName": "NVIDIA: Nemotron 3 Super"
+    },
+    {
+      "id": "inception/mercury-2",
+      "displayName": "Inception: Mercury 2"
+    },
+    {
+      "id": "liquid/lfm-2-24b-a2b",
+      "displayName": "LiquidAI: LFM2-24B-A2B"
+    },
+    {
+      "id": "aion-labs/aion-2.0",
+      "displayName": "AionLabs: Aion-2.0"
+    },
+    {
+      "id": "minimax/minimax-m2.5",
+      "displayName": "MiniMax: MiniMax M2.5"
+    },
+    {
+      "id": "z-ai/glm-5",
+      "displayName": "Z.ai: GLM 5"
+    },
+    {
+      "id": "qwen/qwen3-max-thinking",
+      "displayName": "Qwen: Qwen3 Max Thinking"
+    },
+    {
+      "id": "qwen/qwen3-coder-next",
+      "displayName": "Qwen: Qwen3 Coder Next"
+    },
+    {
+      "id": "stepfun/step-3.5-flash",
+      "displayName": "StepFun: Step 3.5 Flash"
+    },
+    {
+      "id": "upstage/solar-pro-3",
+      "displayName": "Upstage: Solar Pro 3"
+    },
+    {
+      "id": "minimax/minimax-m2-her",
+      "displayName": "MiniMax: MiniMax M2-her"
+    },
+    {
+      "id": "writer/palmyra-x5",
+      "displayName": "Writer: Palmyra X5"
+    },
+    {
+      "id": "liquid/lfm-2.5-1.2b-thinking:free",
+      "displayName": "LiquidAI: LFM2.5-1.2B-Thinking (free)"
+    },
+    {
+      "id": "liquid/lfm-2.5-1.2b-instruct:free",
+      "displayName": "LiquidAI: LFM2.5-1.2B-Instruct (free)"
+    },
+    {
+      "id": "z-ai/glm-4.7-flash",
+      "displayName": "Z.ai: GLM 4.7 Flash"
+    },
+    {
+      "id": "minimax/minimax-m2.1",
+      "displayName": "MiniMax: MiniMax M2.1"
+    },
+    {
+      "id": "z-ai/glm-4.7",
+      "displayName": "Z.ai: GLM 4.7"
+    },
+    {
+      "id": "xiaomi/mimo-v2-flash",
+      "displayName": "Xiaomi: MiMo-V2-Flash"
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-30b-a3b:free",
+      "displayName": "NVIDIA: Nemotron 3 Nano 30B A3B (free)"
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-30b-a3b",
+      "displayName": "NVIDIA: Nemotron 3 Nano 30B A3B"
+    },
+    {
+      "id": "relace/relace-search",
+      "displayName": "Relace: Relace Search"
+    },
+    {
+      "id": "essentialai/rnj-1-instruct",
+      "displayName": "EssentialAI: Rnj 1 Instruct"
+    },
+    {
+      "id": "openrouter/bodybuilder",
+      "displayName": "Body Builder (beta)"
+    },
+    {
+      "id": "arcee-ai/trinity-mini",
+      "displayName": "Arcee AI: Trinity Mini"
+    },
+    {
+      "id": "deepseek/deepseek-v3.2",
+      "displayName": "DeepSeek: DeepSeek V3.2"
+    },
+    {
+      "id": "prime-intellect/intellect-3",
+      "displayName": "Prime Intellect: INTELLECT-3"
+    },
+    {
+      "id": "allenai/olmo-3-32b-think",
+      "displayName": "AllenAI: Olmo 3 32B Think"
+    },
+    {
+      "id": "deepcogito/cogito-v2.1-671b",
+      "displayName": "Deep Cogito: Cogito v2.1 671B"
+    },
+    {
+      "id": "moonshotai/kimi-k2-thinking",
+      "displayName": "MoonshotAI: Kimi K2 Thinking"
+    },
+    {
+      "id": "openai/gpt-oss-safeguard-20b",
+      "displayName": "OpenAI: gpt-oss-safeguard-20b"
+    },
+    {
+      "id": "minimax/minimax-m2",
+      "displayName": "MiniMax: MiniMax M2"
+    },
+    {
+      "id": "ibm-granite/granite-4.0-h-micro",
+      "displayName": "IBM: Granite 4.0 Micro"
+    },
+    {
+      "id": "microsoft/phi-4-mini-instruct",
+      "displayName": "Microsoft: Phi 4 Mini Instruct"
+    },
+    {
+      "id": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "displayName": "NVIDIA: Llama 3.3 Nemotron Super 49B V1.5"
+    },
+    {
+      "id": "z-ai/glm-4.6",
+      "displayName": "Z.ai: GLM 4.6"
+    },
+    {
+      "id": "deepseek/deepseek-v3.2-exp",
+      "displayName": "DeepSeek: DeepSeek V3.2 Exp"
+    },
+    {
+      "id": "thedrummer/cydonia-24b-v4.1",
+      "displayName": "TheDrummer: Cydonia 24B V4.1"
+    },
+    {
+      "id": "relace/relace-apply-3",
+      "displayName": "Relace: Relace Apply 3"
+    },
+    {
+      "id": "qwen/qwen3-max",
+      "displayName": "Qwen: Qwen3 Max"
+    },
+    {
+      "id": "qwen/qwen3-coder-plus",
+      "displayName": "Qwen: Qwen3 Coder Plus"
+    },
+    {
+      "id": "deepseek/deepseek-v3.1-terminus",
+      "displayName": "DeepSeek: DeepSeek V3.1 Terminus"
+    },
+    {
+      "id": "qwen/qwen3-coder-flash",
+      "displayName": "Qwen: Qwen3 Coder Flash"
+    },
+    {
+      "id": "qwen/qwen3-next-80b-a3b-thinking",
+      "displayName": "Qwen: Qwen3 Next 80B A3B Thinking"
+    },
+    {
+      "id": "qwen/qwen3-next-80b-a3b-instruct:free",
+      "displayName": "Qwen: Qwen3 Next 80B A3B Instruct (free)"
+    },
+    {
+      "id": "qwen/qwen3-next-80b-a3b-instruct",
+      "displayName": "Qwen: Qwen3 Next 80B A3B Instruct"
+    },
+    {
+      "id": "qwen/qwen-plus-2025-07-28:thinking",
+      "displayName": "Qwen: Qwen Plus 0728 (thinking)"
+    },
+    {
+      "id": "qwen/qwen-plus-2025-07-28",
+      "displayName": "Qwen: Qwen Plus 0728"
+    },
+    {
+      "id": "nvidia/nemotron-nano-9b-v2:free",
+      "displayName": "NVIDIA: Nemotron Nano 9B V2 (free)"
+    },
+    {
+      "id": "moonshotai/kimi-k2-0905",
+      "displayName": "MoonshotAI: Kimi K2 0905"
+    },
+    {
+      "id": "qwen/qwen3-30b-a3b-thinking-2507",
+      "displayName": "Qwen: Qwen3 30B A3B Thinking 2507"
+    },
+    {
+      "id": "nousresearch/hermes-4-70b",
+      "displayName": "Nous: Hermes 4 70B"
+    },
+    {
+      "id": "nousresearch/hermes-4-405b",
+      "displayName": "Nous: Hermes 4 405B"
+    },
+    {
+      "id": "deepseek/deepseek-chat-v3.1",
+      "displayName": "DeepSeek: DeepSeek V3.1"
+    },
+    {
+      "id": "ai21/jamba-large-1.7",
+      "displayName": "AI21: Jamba Large 1.7"
+    },
+    {
+      "id": "openai/gpt-oss-120b:free",
+      "displayName": "OpenAI: gpt-oss-120b (free)"
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "displayName": "OpenAI: gpt-oss-120b"
+    },
+    {
+      "id": "openai/gpt-oss-20b:free",
+      "displayName": "OpenAI: gpt-oss-20b (free)"
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "displayName": "OpenAI: gpt-oss-20b"
+    },
+    {
+      "id": "qwen/qwen3-coder-30b-a3b-instruct",
+      "displayName": "Qwen: Qwen3 Coder 30B A3B Instruct"
+    },
+    {
+      "id": "qwen/qwen3-30b-a3b-instruct-2507",
+      "displayName": "Qwen: Qwen3 30B A3B Instruct 2507"
+    },
+    {
+      "id": "z-ai/glm-4.5",
+      "displayName": "Z.ai: GLM 4.5"
+    },
+    {
+      "id": "z-ai/glm-4.5-air",
+      "displayName": "Z.ai: GLM 4.5 Air"
+    },
+    {
+      "id": "qwen/qwen3-235b-a22b-thinking-2507",
+      "displayName": "Qwen: Qwen3 235B A22B Thinking 2507"
+    },
+    {
+      "id": "qwen/qwen3-coder:free",
+      "displayName": "Qwen: Qwen3 Coder 480B A35B (free)"
+    },
+    {
+      "id": "qwen/qwen3-coder",
+      "displayName": "Qwen: Qwen3 Coder 480B A35B"
+    },
+    {
+      "id": "qwen/qwen3-235b-a22b-2507",
+      "displayName": "Qwen: Qwen3 235B A22B Instruct 2507"
+    },
+    {
+      "id": "switchpoint/router",
+      "displayName": "Switchpoint Router"
+    },
+    {
+      "id": "moonshotai/kimi-k2",
+      "displayName": "MoonshotAI: Kimi K2 0711"
+    },
+    {
+      "id": "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
+      "displayName": "Venice: Uncensored (free)"
+    },
+    {
+      "id": "tencent/hunyuan-a13b-instruct",
+      "displayName": "Tencent: Hunyuan A13B Instruct"
+    },
+    {
+      "id": "morph/morph-v3-large",
+      "displayName": "Morph: Morph V3 Large"
+    },
+    {
+      "id": "morph/morph-v3-fast",
+      "displayName": "Morph: Morph V3 Fast"
+    },
+    {
+      "id": "minimax/minimax-m1",
+      "displayName": "MiniMax: MiniMax M1"
+    },
+    {
+      "id": "deepseek/deepseek-r1-0528",
+      "displayName": "DeepSeek: R1 0528"
+    },
+    {
+      "id": "google/gemma-3n-e4b-it",
+      "displayName": "Google: Gemma 3n 4B"
+    },
+    {
+      "id": "arcee-ai/virtuoso-large",
+      "displayName": "Arcee AI: Virtuoso Large"
+    },
+    {
+      "id": "arcee-ai/coder-large",
+      "displayName": "Arcee AI: Coder Large"
+    },
+    {
+      "id": "qwen/qwen3-30b-a3b",
+      "displayName": "Qwen: Qwen3 30B A3B"
+    },
+    {
+      "id": "qwen/qwen3-8b",
+      "displayName": "Qwen: Qwen3 8B"
+    },
+    {
+      "id": "qwen/qwen3-14b",
+      "displayName": "Qwen: Qwen3 14B"
+    },
+    {
+      "id": "qwen/qwen3-32b",
+      "displayName": "Qwen: Qwen3 32B"
+    },
+    {
+      "id": "qwen/qwen3-235b-a22b",
+      "displayName": "Qwen: Qwen3 235B A22B"
+    },
+    {
+      "id": "deepseek/deepseek-chat-v3-0324",
+      "displayName": "DeepSeek: DeepSeek V3 0324"
+    },
+    {
+      "id": "cohere/command-a",
+      "displayName": "Cohere: Command A"
+    },
+    {
+      "id": "openai/gpt-4o-mini-search-preview",
+      "displayName": "OpenAI: GPT-4o-mini Search Preview"
+    },
+    {
+      "id": "openai/gpt-4o-search-preview",
+      "displayName": "OpenAI: GPT-4o Search Preview"
+    },
+    {
+      "id": "rekaai/reka-flash-3",
+      "displayName": "Reka Flash 3"
+    },
+    {
+      "id": "thedrummer/skyfall-36b-v2",
+      "displayName": "TheDrummer: Skyfall 36B V2"
+    },
+    {
+      "id": "perplexity/sonar-deep-research",
+      "displayName": "Perplexity: Sonar Deep Research"
+    },
+    {
+      "id": "aion-labs/aion-1.0",
+      "displayName": "AionLabs: Aion-1.0"
+    },
+    {
+      "id": "aion-labs/aion-1.0-mini",
+      "displayName": "AionLabs: Aion-1.0-Mini"
+    },
+    {
+      "id": "aion-labs/aion-rp-llama-3.1-8b",
+      "displayName": "AionLabs: Aion-RP 1.0 (8B)"
+    },
+    {
+      "id": "qwen/qwen-plus",
+      "displayName": "Qwen: Qwen-Plus"
+    },
+    {
+      "id": "mistralai/mistral-small-24b-instruct-2501",
+      "displayName": "Mistral: Mistral Small 3"
+    },
+    {
+      "id": "deepseek/deepseek-r1-distill-qwen-32b",
+      "displayName": "DeepSeek: R1 Distill Qwen 32B"
+    },
+    {
+      "id": "deepseek/deepseek-r1-distill-llama-70b",
+      "displayName": "DeepSeek: R1 Distill Llama 70B"
+    },
+    {
+      "id": "deepseek/deepseek-r1",
+      "displayName": "DeepSeek: R1"
+    },
+    {
+      "id": "microsoft/phi-4",
+      "displayName": "Microsoft: Phi 4"
+    },
+    {
+      "id": "sao10k/l3.1-70b-hanami-x1",
+      "displayName": "Sao10K: Llama 3.1 70B Hanami x1"
+    },
+    {
+      "id": "deepseek/deepseek-chat",
+      "displayName": "DeepSeek: DeepSeek V3"
+    },
+    {
+      "id": "sao10k/l3.3-euryale-70b",
+      "displayName": "Sao10K: Llama 3.3 Euryale 70B"
+    },
+    {
+      "id": "cohere/command-r7b-12-2024",
+      "displayName": "Cohere: Command R7B (12-2024)"
+    },
+    {
+      "id": "meta-llama/llama-3.3-70b-instruct:free",
+      "displayName": "Meta: Llama 3.3 70B Instruct (free)"
+    },
+    {
+      "id": "meta-llama/llama-3.3-70b-instruct",
+      "displayName": "Meta: Llama 3.3 70B Instruct"
+    },
+    {
+      "id": "amazon/nova-micro-v1",
+      "displayName": "Amazon: Nova Micro 1.0"
+    },
+    {
+      "id": "qwen/qwen-2.5-coder-32b-instruct",
+      "displayName": "Qwen2.5 Coder 32B Instruct"
+    },
+    {
+      "id": "thedrummer/unslopnemo-12b",
+      "displayName": "TheDrummer: UnslopNemo 12B"
+    },
+    {
+      "id": "anthracite-org/magnum-v4-72b",
+      "displayName": "Magnum v4 72B"
+    },
+    {
+      "id": "qwen/qwen-2.5-7b-instruct",
+      "displayName": "Qwen: Qwen2.5 7B Instruct"
+    },
+    {
+      "id": "inflection/inflection-3-productivity",
+      "displayName": "Inflection: Inflection 3 Productivity"
+    },
+    {
+      "id": "inflection/inflection-3-pi",
+      "displayName": "Inflection: Inflection 3 Pi"
+    },
+    {
+      "id": "thedrummer/rocinante-12b",
+      "displayName": "TheDrummer: Rocinante 12B"
+    },
+    {
+      "id": "meta-llama/llama-3.2-3b-instruct:free",
+      "displayName": "Meta: Llama 3.2 3B Instruct (free)"
+    },
+    {
+      "id": "meta-llama/llama-3.2-3b-instruct",
+      "displayName": "Meta: Llama 3.2 3B Instruct"
+    },
+    {
+      "id": "meta-llama/llama-3.2-1b-instruct",
+      "displayName": "Meta: Llama 3.2 1B Instruct"
+    },
+    {
+      "id": "qwen/qwen-2.5-72b-instruct",
+      "displayName": "Qwen2.5 72B Instruct"
+    },
+    {
+      "id": "cohere/command-r-plus-08-2024",
+      "displayName": "Cohere: Command R+ (08-2024)"
+    },
+    {
+      "id": "cohere/command-r-08-2024",
+      "displayName": "Cohere: Command R (08-2024)"
+    },
+    {
+      "id": "sao10k/l3.1-euryale-70b",
+      "displayName": "Sao10K: Llama 3.1 Euryale 70B v2.2"
+    },
+    {
+      "id": "nousresearch/hermes-3-llama-3.1-70b",
+      "displayName": "Nous: Hermes 3 70B Instruct"
+    },
+    {
+      "id": "nousresearch/hermes-3-llama-3.1-405b:free",
+      "displayName": "Nous: Hermes 3 405B Instruct (free)"
+    },
+    {
+      "id": "nousresearch/hermes-3-llama-3.1-405b",
+      "displayName": "Nous: Hermes 3 405B Instruct"
+    },
+    {
+      "id": "sao10k/l3-lunaris-8b",
+      "displayName": "Sao10K: Llama 3 8B Lunaris"
+    },
+    {
+      "id": "meta-llama/llama-3.1-8b-instruct",
+      "displayName": "Meta: Llama 3.1 8B Instruct"
+    },
+    {
+      "id": "meta-llama/llama-3.1-70b-instruct",
+      "displayName": "Meta: Llama 3.1 70B Instruct"
+    },
+    {
+      "id": "mistralai/mistral-nemo",
+      "displayName": "Mistral: Mistral Nemo"
+    },
+    {
+      "id": "google/gemma-2-27b-it",
+      "displayName": "Google: Gemma 2 27B"
+    },
+    {
+      "id": "meta-llama/llama-3-8b-instruct",
+      "displayName": "Meta: Llama 3 8B Instruct"
+    },
+    {
+      "id": "meta-llama/llama-3-70b-instruct",
+      "displayName": "Meta: Llama 3 70B Instruct"
+    },
+    {
+      "id": "microsoft/wizardlm-2-8x22b",
+      "displayName": "WizardLM-2 8x22B"
+    },
+    {
+      "id": "openai/gpt-4-turbo-preview",
+      "displayName": "OpenAI: GPT-4 Turbo Preview"
+    },
+    {
+      "id": "openai/gpt-3.5-turbo-0613",
+      "displayName": "OpenAI: GPT-3.5 Turbo (older v0613)"
+    },
+    {
+      "id": "openai/gpt-3.5-turbo-instruct",
+      "displayName": "OpenAI: GPT-3.5 Turbo Instruct"
+    },
+    {
+      "id": "openai/gpt-3.5-turbo-16k",
+      "displayName": "OpenAI: GPT-3.5 Turbo 16k"
+    },
+    {
+      "id": "mancer/weaver",
+      "displayName": "Mancer: Weaver (alpha)"
+    },
+    {
+      "id": "undi95/remm-slerp-l2-13b",
+      "displayName": "ReMM SLERP 13B"
+    },
+    {
+      "id": "gryphe/mythomax-l2-13b",
+      "displayName": "MythoMax 13B"
+    },
+    {
+      "id": "openai/gpt-4",
+      "displayName": "OpenAI: GPT-4"
+    },
+    {
+      "id": "openai/gpt-3.5-turbo",
+      "displayName": "OpenAI: GPT-3.5 Turbo"
+    }
+  ],
+  "nvidia": [
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "displayName": "nvidia/nemotron-3-ultra-550b-a55b"
+    },
+    {
+      "id": "nvidia/nemotron-3-super-120b-a12b",
+      "displayName": "nvidia/nemotron-3-super-120b-a12b"
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-30b-a3b",
+      "displayName": "nvidia/nemotron-3-nano-30b-a3b"
+    },
+    {
+      "id": "01-ai/yi-large",
+      "displayName": "01-ai/yi-large"
+    },
+    {
+      "id": "abacusai/dracarys-llama-3.1-70b-instruct",
+      "displayName": "abacusai/dracarys-llama-3.1-70b-instruct"
+    },
+    {
+      "id": "adept/fuyu-8b",
+      "displayName": "adept/fuyu-8b"
+    },
+    {
+      "id": "ai21labs/jamba-1.5-large-instruct",
+      "displayName": "ai21labs/jamba-1.5-large-instruct"
+    },
+    {
+      "id": "aisingapore/sea-lion-7b-instruct",
+      "displayName": "aisingapore/sea-lion-7b-instruct"
+    },
+    {
+      "id": "baai/bge-m3",
+      "displayName": "baai/bge-m3"
+    },
+    {
+      "id": "bigcode/starcoder2-15b",
+      "displayName": "bigcode/starcoder2-15b"
+    },
+    {
+      "id": "bytedance/seed-oss-36b-instruct",
+      "displayName": "bytedance/seed-oss-36b-instruct"
+    },
+    {
+      "id": "databricks/dbrx-instruct",
+      "displayName": "databricks/dbrx-instruct"
+    },
+    {
+      "id": "deepseek-ai/deepseek-coder-6.7b-instruct",
+      "displayName": "deepseek-ai/deepseek-coder-6.7b-instruct"
+    },
+    {
+      "id": "deepseek-ai/deepseek-v4-flash",
+      "displayName": "deepseek-ai/deepseek-v4-flash"
+    },
+    {
+      "id": "deepseek-ai/deepseek-v4-pro",
+      "displayName": "deepseek-ai/deepseek-v4-pro"
+    },
+    {
+      "id": "google/codegemma-1.1-7b",
+      "displayName": "google/codegemma-1.1-7b"
+    },
+    {
+      "id": "google/codegemma-7b",
+      "displayName": "google/codegemma-7b"
+    },
+    {
+      "id": "google/deplot",
+      "displayName": "google/deplot"
+    },
+    {
+      "id": "google/diffusiongemma-26b-a4b-it",
+      "displayName": "google/diffusiongemma-26b-a4b-it"
+    },
+    {
+      "id": "google/gemma-2-2b-it",
+      "displayName": "google/gemma-2-2b-it"
+    },
+    {
+      "id": "google/gemma-2b",
+      "displayName": "google/gemma-2b"
+    },
+    {
+      "id": "google/gemma-3-12b-it",
+      "displayName": "google/gemma-3-12b-it"
+    },
+    {
+      "id": "google/gemma-3-4b-it",
+      "displayName": "google/gemma-3-4b-it"
+    },
+    {
+      "id": "google/gemma-3n-e2b-it",
+      "displayName": "google/gemma-3n-e2b-it"
+    },
+    {
+      "id": "google/gemma-3n-e4b-it",
+      "displayName": "google/gemma-3n-e4b-it"
+    },
+    {
+      "id": "google/gemma-4-31b-it",
+      "displayName": "google/gemma-4-31b-it"
+    },
+    {
+      "id": "google/recurrentgemma-2b",
+      "displayName": "google/recurrentgemma-2b"
+    },
+    {
+      "id": "ibm/granite-3.0-3b-a800m-instruct",
+      "displayName": "ibm/granite-3.0-3b-a800m-instruct"
+    },
+    {
+      "id": "ibm/granite-3.0-8b-instruct",
+      "displayName": "ibm/granite-3.0-8b-instruct"
+    },
+    {
+      "id": "ibm/granite-34b-code-instruct",
+      "displayName": "ibm/granite-34b-code-instruct"
+    },
+    {
+      "id": "ibm/granite-8b-code-instruct",
+      "displayName": "ibm/granite-8b-code-instruct"
+    },
+    {
+      "id": "meta/codellama-70b",
+      "displayName": "meta/codellama-70b"
+    },
+    {
+      "id": "meta/llama-3.1-70b-instruct",
+      "displayName": "meta/llama-3.1-70b-instruct"
+    },
+    {
+      "id": "meta/llama-3.1-8b-instruct",
+      "displayName": "meta/llama-3.1-8b-instruct"
+    },
+    {
+      "id": "meta/llama-3.2-11b-vision-instruct",
+      "displayName": "meta/llama-3.2-11b-vision-instruct"
+    },
+    {
+      "id": "meta/llama-3.2-1b-instruct",
+      "displayName": "meta/llama-3.2-1b-instruct"
+    },
+    {
+      "id": "meta/llama-3.2-3b-instruct",
+      "displayName": "meta/llama-3.2-3b-instruct"
+    },
+    {
+      "id": "meta/llama-3.2-90b-vision-instruct",
+      "displayName": "meta/llama-3.2-90b-vision-instruct"
+    },
+    {
+      "id": "meta/llama-3.3-70b-instruct",
+      "displayName": "meta/llama-3.3-70b-instruct"
+    },
+    {
+      "id": "meta/llama-4-maverick-17b-128e-instruct",
+      "displayName": "meta/llama-4-maverick-17b-128e-instruct"
+    },
+    {
+      "id": "meta/llama-guard-4-12b",
+      "displayName": "meta/llama-guard-4-12b"
+    },
+    {
+      "id": "meta/llama2-70b",
+      "displayName": "meta/llama2-70b"
+    },
+    {
+      "id": "microsoft/kosmos-2",
+      "displayName": "microsoft/kosmos-2"
+    },
+    {
+      "id": "microsoft/phi-3-vision-128k-instruct",
+      "displayName": "microsoft/phi-3-vision-128k-instruct"
+    },
+    {
+      "id": "microsoft/phi-3.5-moe-instruct",
+      "displayName": "microsoft/phi-3.5-moe-instruct"
+    },
+    {
+      "id": "microsoft/phi-4-mini-instruct",
+      "displayName": "microsoft/phi-4-mini-instruct"
+    },
+    {
+      "id": "microsoft/phi-4-multimodal-instruct",
+      "displayName": "microsoft/phi-4-multimodal-instruct"
+    },
+    {
+      "id": "minimaxai/minimax-m2.7",
+      "displayName": "minimaxai/minimax-m2.7"
+    },
+    {
+      "id": "minimaxai/minimax-m3",
+      "displayName": "minimaxai/minimax-m3"
+    },
+    {
+      "id": "mistralai/codestral-22b-instruct-v0.1",
+      "displayName": "mistralai/codestral-22b-instruct-v0.1"
+    },
+    {
+      "id": "mistralai/ministral-14b-instruct-2512",
+      "displayName": "mistralai/ministral-14b-instruct-2512"
+    },
+    {
+      "id": "mistralai/mistral-7b-instruct-v0.3",
+      "displayName": "mistralai/mistral-7b-instruct-v0.3"
+    },
+    {
+      "id": "mistralai/mistral-large",
+      "displayName": "mistralai/mistral-large"
+    },
+    {
+      "id": "mistralai/mistral-large-2-instruct",
+      "displayName": "mistralai/mistral-large-2-instruct"
+    },
+    {
+      "id": "mistralai/mistral-large-3-675b-instruct-2512",
+      "displayName": "mistralai/mistral-large-3-675b-instruct-2512"
+    },
+    {
+      "id": "mistralai/mistral-medium-3.5-128b",
+      "displayName": "mistralai/mistral-medium-3.5-128b"
+    },
+    {
+      "id": "mistralai/mistral-nemotron",
+      "displayName": "mistralai/mistral-nemotron"
+    },
+    {
+      "id": "mistralai/mistral-small-4-119b-2603",
+      "displayName": "mistralai/mistral-small-4-119b-2603"
+    },
+    {
+      "id": "mistralai/mixtral-8x22b-v0.1",
+      "displayName": "mistralai/mixtral-8x22b-v0.1"
+    },
+    {
+      "id": "mistralai/mixtral-8x7b-instruct-v0.1",
+      "displayName": "mistralai/mixtral-8x7b-instruct-v0.1"
+    },
+    {
+      "id": "moonshotai/kimi-k2.6",
+      "displayName": "moonshotai/kimi-k2.6"
+    },
+    {
+      "id": "nv-mistralai/mistral-nemo-12b-instruct",
+      "displayName": "nv-mistralai/mistral-nemo-12b-instruct"
+    },
+    {
+      "id": "nvidia/ai-synthetic-video-detector",
+      "displayName": "nvidia/ai-synthetic-video-detector"
+    },
+    {
+      "id": "nvidia/cosmos-reason2-8b",
+      "displayName": "nvidia/cosmos-reason2-8b"
+    },
+    {
+      "id": "nvidia/embed-qa-4",
+      "displayName": "nvidia/embed-qa-4"
+    },
+    {
+      "id": "nvidia/gliner-pii",
+      "displayName": "nvidia/gliner-pii"
+    },
+    {
+      "id": "nvidia/ising-calibration-1-35b-a3b",
+      "displayName": "nvidia/ising-calibration-1-35b-a3b"
+    },
+    {
+      "id": "nvidia/llama-3.1-nemoguard-8b-content-safety",
+      "displayName": "nvidia/llama-3.1-nemoguard-8b-content-safety"
+    },
+    {
+      "id": "nvidia/llama-3.1-nemoguard-8b-topic-control",
+      "displayName": "nvidia/llama-3.1-nemoguard-8b-topic-control"
+    },
+    {
+      "id": "nvidia/llama-3.1-nemotron-51b-instruct",
+      "displayName": "nvidia/llama-3.1-nemotron-51b-instruct"
+    },
+    {
+      "id": "nvidia/llama-3.1-nemotron-70b-instruct",
+      "displayName": "nvidia/llama-3.1-nemotron-70b-instruct"
+    },
+    {
+      "id": "nvidia/llama-3.1-nemotron-nano-8b-v1",
+      "displayName": "nvidia/llama-3.1-nemotron-nano-8b-v1"
+    },
+    {
+      "id": "nvidia/llama-3.1-nemotron-nano-vl-8b-v1",
+      "displayName": "nvidia/llama-3.1-nemotron-nano-vl-8b-v1"
+    },
+    {
+      "id": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+      "displayName": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3"
+    },
+    {
+      "id": "nvidia/llama-3.1-nemotron-ultra-253b-v1",
+      "displayName": "nvidia/llama-3.1-nemotron-ultra-253b-v1"
+    },
+    {
+      "id": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+      "displayName": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1"
+    },
+    {
+      "id": "nvidia/llama-3.2-nv-embedqa-1b-v1",
+      "displayName": "nvidia/llama-3.2-nv-embedqa-1b-v1"
+    },
+    {
+      "id": "nvidia/llama-3.3-nemotron-super-49b-v1",
+      "displayName": "nvidia/llama-3.3-nemotron-super-49b-v1"
+    },
+    {
+      "id": "nvidia/llama-3.3-nemotron-super-49b-v1.5",
+      "displayName": "nvidia/llama-3.3-nemotron-super-49b-v1.5"
+    },
+    {
+      "id": "nvidia/llama-nemotron-embed-1b-v2",
+      "displayName": "nvidia/llama-nemotron-embed-1b-v2"
+    },
+    {
+      "id": "nvidia/llama-nemotron-embed-vl-1b-v2",
+      "displayName": "nvidia/llama-nemotron-embed-vl-1b-v2"
+    },
+    {
+      "id": "nvidia/llama3-chatqa-1.5-70b",
+      "displayName": "nvidia/llama3-chatqa-1.5-70b"
+    },
+    {
+      "id": "nvidia/mistral-nemo-minitron-8b-8k-instruct",
+      "displayName": "nvidia/mistral-nemo-minitron-8b-8k-instruct"
+    },
+    {
+      "id": "nvidia/nemoretriever-parse",
+      "displayName": "nvidia/nemoretriever-parse"
+    },
+    {
+      "id": "nvidia/nemotron-3-content-safety",
+      "displayName": "nvidia/nemotron-3-content-safety"
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "displayName": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+    },
+    {
+      "id": "nvidia/nemotron-3.5-content-safety",
+      "displayName": "nvidia/nemotron-3.5-content-safety"
+    },
+    {
+      "id": "nvidia/nemotron-4-340b-instruct",
+      "displayName": "nvidia/nemotron-4-340b-instruct"
+    },
+    {
+      "id": "nvidia/nemotron-4-340b-reward",
+      "displayName": "nvidia/nemotron-4-340b-reward"
+    },
+    {
+      "id": "nvidia/nemotron-content-safety-reasoning-4b",
+      "displayName": "nvidia/nemotron-content-safety-reasoning-4b"
+    },
+    {
+      "id": "nvidia/nemotron-mini-4b-instruct",
+      "displayName": "nvidia/nemotron-mini-4b-instruct"
+    },
+    {
+      "id": "nvidia/nemotron-nano-12b-v2-vl",
+      "displayName": "nvidia/nemotron-nano-12b-v2-vl"
+    },
+    {
+      "id": "nvidia/nemotron-nano-3-30b-a3b",
+      "displayName": "nvidia/nemotron-nano-3-30b-a3b"
+    },
+    {
+      "id": "nvidia/nemotron-parse",
+      "displayName": "nvidia/nemotron-parse"
+    },
+    {
+      "id": "nvidia/neva-22b",
+      "displayName": "nvidia/neva-22b"
+    },
+    {
+      "id": "nvidia/nv-embed-v1",
+      "displayName": "nvidia/nv-embed-v1"
+    },
+    {
+      "id": "nvidia/nv-embedcode-7b-v1",
+      "displayName": "nvidia/nv-embedcode-7b-v1"
+    },
+    {
+      "id": "nvidia/nv-embedqa-e5-v5",
+      "displayName": "nvidia/nv-embedqa-e5-v5"
+    },
+    {
+      "id": "nvidia/nv-embedqa-mistral-7b-v2",
+      "displayName": "nvidia/nv-embedqa-mistral-7b-v2"
+    },
+    {
+      "id": "nvidia/nvclip",
+      "displayName": "nvidia/nvclip"
+    },
+    {
+      "id": "nvidia/nvidia-nemotron-nano-9b-v2",
+      "displayName": "nvidia/nvidia-nemotron-nano-9b-v2"
+    },
+    {
+      "id": "nvidia/riva-translate-4b-instruct",
+      "displayName": "nvidia/riva-translate-4b-instruct"
+    },
+    {
+      "id": "nvidia/riva-translate-4b-instruct-v1.1",
+      "displayName": "nvidia/riva-translate-4b-instruct-v1.1"
+    },
+    {
+      "id": "nvidia/vila",
+      "displayName": "nvidia/vila"
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "displayName": "openai/gpt-oss-120b"
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "displayName": "openai/gpt-oss-20b"
+    },
+    {
+      "id": "qwen/qwen3-next-80b-a3b-instruct",
+      "displayName": "qwen/qwen3-next-80b-a3b-instruct"
+    },
+    {
+      "id": "qwen/qwen3.5-122b-a10b",
+      "displayName": "qwen/qwen3.5-122b-a10b"
+    },
+    {
+      "id": "qwen/qwen3.5-397b-a17b",
+      "displayName": "qwen/qwen3.5-397b-a17b"
+    },
+    {
+      "id": "sarvamai/sarvam-m",
+      "displayName": "sarvamai/sarvam-m"
+    },
+    {
+      "id": "snowflake/arctic-embed-l",
+      "displayName": "snowflake/arctic-embed-l"
+    },
+    {
+      "id": "stepfun-ai/step-3.5-flash",
+      "displayName": "stepfun-ai/step-3.5-flash"
+    },
+    {
+      "id": "stepfun-ai/step-3.7-flash",
+      "displayName": "stepfun-ai/step-3.7-flash"
+    },
+    {
+      "id": "stockmark/stockmark-2-100b-instruct",
+      "displayName": "stockmark/stockmark-2-100b-instruct"
+    },
+    {
+      "id": "upstage/solar-10.7b-instruct",
+      "displayName": "upstage/solar-10.7b-instruct"
+    },
+    {
+      "id": "writer/palmyra-creative-122b",
+      "displayName": "writer/palmyra-creative-122b"
+    },
+    {
+      "id": "writer/palmyra-fin-70b-32k",
+      "displayName": "writer/palmyra-fin-70b-32k"
+    },
+    {
+      "id": "writer/palmyra-med-70b",
+      "displayName": "writer/palmyra-med-70b"
+    },
+    {
+      "id": "writer/palmyra-med-70b-32k",
+      "displayName": "writer/palmyra-med-70b-32k"
+    },
+    {
+      "id": "z-ai/glm-5.2",
+      "displayName": "z-ai/glm-5.2"
+    },
+    {
+      "id": "zyphra/zamba2-7b-instruct",
+      "displayName": "zyphra/zamba2-7b-instruct"
+    }
+  ],
+  "openCode": []
+}

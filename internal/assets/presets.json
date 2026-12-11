@@ -1,0 +1,231 @@
+[
+  {
+    "id": "senior-ios-engineer",
+    "name": "Senior iOS Engineer",
+    "targetLevel": "Senior",
+    "focusDescription": "SwiftUI architecture, system design, concurrency, testing, and product tradeoffs.",
+    "ideaCount": 8,
+    "questionCountPerIdea": 4,
+    "ideas": [
+      {
+        "title": "SwiftUI State Architecture",
+        "summary": "Design predictable state ownership, bindings, and view composition for complex SwiftUI screens.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Observation and ViewModel Boundaries",
+        "summary": "Separate observable models, view models, and UI rendering without leaking persistence or network details.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Swift Concurrency in UI Flows",
+        "summary": "Use async tasks, cancellation, actors, and main-thread isolation to keep user flows responsive and safe.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Modular Feature Delivery",
+        "summary": "Structure feature boundaries, dependencies, and contracts so senior-level app work scales cleanly.",
+        "importance": 4,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Offline-First Data Sync",
+        "summary": "Explain local persistence, conflict handling, sync retries, and UX tradeoffs for unreliable networks.",
+        "importance": 4,
+        "difficulty": 5,
+        "status": "notStarted"
+      },
+      {
+        "title": "Playback and Media Lifecycle",
+        "summary": "Handle buffering, background transitions, interruptions, and adaptive playback in production media flows.",
+        "importance": 3,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "WidgetKit Timeline Design",
+        "summary": "Build compact widget experiences with timeline refresh limits, data constraints, and clear glanceable UI.",
+        "importance": 3,
+        "difficulty": 3,
+        "status": "notStarted"
+      },
+      {
+        "title": "Complex Gestures and Custom Controls",
+        "summary": "Implement custom interactions, drag conflicts, accessibility behavior, and smooth gesture-driven feedback.",
+        "importance": 4,
+        "difficulty": 5,
+        "status": "notStarted"
+      }
+    ]
+  },
+  {
+    "id": "product-manager",
+    "name": "Product Manager",
+    "targetLevel": "Lead",
+    "focusDescription": "Strategy, execution, stakeholder communication, prioritization, and product judgment.",
+    "ideaCount": 6,
+    "questionCountPerIdea": 3,
+    "ideas": [
+      {
+        "title": "Platform Strategy and Tradeoffs",
+        "summary": "Frame product direction across mobile, backend, and operational constraints while explaining clear tradeoffs.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Prioritization Frameworks",
+        "summary": "Compare impact, effort, risk, and learning value to defend roadmap decisions under constraint.",
+        "importance": 5,
+        "difficulty": 3,
+        "status": "notStarted"
+      },
+      {
+        "title": "Cross-Functional Feature Delivery",
+        "summary": "Drive design, engineering, QA, and launch coordination with crisp scope and decision ownership.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Metrics and Experiment Design",
+        "summary": "Define success metrics, guardrails, experiment plans, and interpretation strategies for product bets.",
+        "importance": 4,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Technical Risk Communication",
+        "summary": "Translate architectural risks, delivery uncertainty, and reliability concerns into product decisions.",
+        "importance": 4,
+        "difficulty": 3,
+        "status": "notStarted"
+      },
+      {
+        "title": "Product Sense for Mobile Experiences",
+        "summary": "Assess mobile UX quality, platform conventions, interaction cost, and user trust in product proposals.",
+        "importance": 4,
+        "difficulty": 3,
+        "status": "notStarted"
+      }
+    ]
+  },
+  {
+    "id": "backend-engineer",
+    "name": "Backend Engineer",
+    "targetLevel": "Senior",
+    "focusDescription": "Distributed systems, API design, data modeling, reliability, and operational tradeoffs.",
+    "ideaCount": 7,
+    "questionCountPerIdea": 4,
+    "ideas": [
+      {
+        "title": "API Contract Design",
+        "summary": "Design versioned, testable API contracts with clear error semantics and client-friendly evolution paths.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Distributed System Tradeoffs",
+        "summary": "Reason about consistency, availability, latency, and failure modes in multi-service architectures.",
+        "importance": 5,
+        "difficulty": 5,
+        "status": "notStarted"
+      },
+      {
+        "title": "Data Modeling and Migrations",
+        "summary": "Model data for query patterns, integrity, and future change while planning safe production migrations.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Reliability and Observability",
+        "summary": "Use logs, metrics, traces, alerts, and SLOs to operate services and diagnose production issues.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Async Workflows and Queues",
+        "summary": "Design idempotent background jobs, retries, dead-letter handling, and event-driven coordination.",
+        "importance": 4,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Security and Authorization",
+        "summary": "Apply authentication, authorization, tenant isolation, secrets handling, and abuse prevention patterns.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "Scalable Feature Architecture",
+        "summary": "Keep service boundaries, domain logic, and rollout controls clear as product features grow.",
+        "importance": 4,
+        "difficulty": 4,
+        "status": "notStarted"
+      }
+    ]
+  },
+  {
+    "id": "senior-android-developer",
+    "name": "Senior Android Developer",
+    "targetLevel": "Senior",
+    "focusDescription": "5-year Android developer focused on MVI/MVVM architecture and linear feature delivery.",
+    "ideaCount": 6,
+    "questionCountPerIdea": 4,
+    "ideas": [
+      {
+        "title": "MVI Architecture",
+        "summary": "Design unidirectional state, intents, reducers, and effects so screens stay predictable as features grow.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "MVVM Boundaries",
+        "summary": "Separate ViewModel state ownership, repository calls, and UI rendering without leaking platform details.",
+        "importance": 4,
+        "difficulty": 3,
+        "status": "notStarted"
+      },
+      {
+        "title": "Linear Feature Architecture",
+        "summary": "Structure modules, dependencies, and feature contracts so adding new app features scales linearly.",
+        "importance": 5,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "iOS Video Streaming Client",
+        "summary": "Explain playback buffering, adaptive streaming, lifecycle handling, and cross-platform client tradeoffs.",
+        "importance": 3,
+        "difficulty": 4,
+        "status": "notStarted"
+      },
+      {
+        "title": "SwiftUI Custom Widgets",
+        "summary": "Build custom SwiftUI widget UI with timelines, data constraints, and polished compact layouts.",
+        "importance": 3,
+        "difficulty": 3,
+        "status": "notStarted"
+      },
+      {
+        "title": "Complex Drag and Touch Controls",
+        "summary": "Implement nuanced drag gestures, touch conflict resolution, and responsive custom interactions.",
+        "importance": 4,
+        "difficulty": 5,
+        "status": "notStarted"
+      }
+    ]
+  }
+]

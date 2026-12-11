@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+build/
+bin/
+.cache/
+.vite/
+*.tsbuildinfo
+
+# Local environment and application data
+.env
+.env.*
+!.env.example
+data/
+.roleprep*
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Test output
+playwright-report/
+test-results/
+coverage/
+.nyc_output/
+*.test
+*.out
+coverage.txt
+
+# Logs
+logs/
+*.log
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

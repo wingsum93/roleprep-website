@@ -41,10 +41,10 @@ No API key is required to onboard into the four bundled preset roles or to read/
 
 ## API contract workflow
 
-1. Edit `api/openapi.json`.
-2. Run `make generate` to regenerate `internal/api/api.gen.go` and `web/src/api/schema.gen.ts`.
-3. Implement the generated Go handler interface and use `web/src/api/client.ts` in React. Paths, parameters, request/response DTOs are inferred from the generated schema; do not duplicate API interfaces manually.
-4. Run `make check-generated`, `go test -race ./...`, and `npm run build`.
+1. Edit `backend/api/openapi.json`.
+2. Run `make generate` to regenerate `backend/internal/api/api.gen.go` and `frontend/src/api/schema.gen.ts`.
+3. Implement the generated Go handler interface and use `frontend/src/api/client.ts` in React. Paths, parameters, request/response DTOs are inferred from the generated schema; do not duplicate API interfaces manually.
+4. Run `make check-generated`, `go -C backend test -race ./...`, and `npm run build`.
 
 Runtime requests are validated against OpenAPI, and API integration tests validate responses against it. All frontend API calls use the typed OpenAPI client. See [openapi-fetch documentation](https://openapi-ts.dev/openapi-fetch/) and [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) for the generator architecture.
 
@@ -54,7 +54,7 @@ Runtime requests are validated against OpenAPI, and API integration tests valida
 make check-generated
 make test
 npm run format:check
-go vet ./...
+go -C backend vet ./...
 npm audit
 ```
 
@@ -66,17 +66,53 @@ npm run build
 npm run test:e2e
 ```
 
-The browser suite starts its own Go server on port 8088. It never reads your `.env` or calls a paid provider. Screenshots and traces are written under `test-results/` and excluded from source control.
+The browser suite starts its own Go server on port 8088. It never reads your `.env` or calls a paid provider. Screenshots and traces are written under `frontend/test-results/` and excluded from source control.
 
 ## Project layout
 
-- `api/`: OpenAPI contract and Go generator configuration.
-- `cmd/server/`: loopback-only server and graceful shutdown.
-- `internal/api/`: generated Go API types/routes.
-- `internal/app/`: services, repositories, embedded SQL migrations, provider adapters, encryption, and integration tests.
-- `internal/assets/`: exact iOS presets and a copied model catalog from the local LLMKit source, captured 2026-12-11. Catalog entries reflect that source snapshot, not verified live model availability.
-- `web/src/`: React pages, explicit state/effect hooks, presentation components, styles, and the generated API schema/client binding.
-- `docs/`: original conversion analysis, build prompt, and architecture decision.
+```text
+backend/
+  cmd/api/              # HTTP server entry point and graceful shutdown
+  api/                  # OpenAPI contract and generator configuration
+  internal/
+    auth/               # Provider credential encryption
+    users/              # Local workspace preferences and preparation roles
+    agents/             # Provider clients, network restrictions, and model metadata
+    conversations/      # Prompts, response parsing, and study content queries
+    tools/              # Shared request parsing, errors, and small helpers
+    jobs/               # Persisted operation results and request fingerprints
+    database/           # SQLite snapshots and embedded migrations
+    api/                # Generated Go DTOs and routes
+    app/                # HTTP adapters and transactional feature orchestration
+    assets/             # Embedded role presets and model catalog
+  go.mod
+frontend/
+  src/
+    features/           # Study and settings pages
+    components/         # Shared presentation components and formatting
+    hooks/              # Async state hooks and workspace context
+    api/                # Typed OpenAPI client and generated schema
+  tests/e2e/            # Browser journey checks
+  package.json
+docker-compose.yml
+```
+
+The root `package.json` provides npm workspace shortcuts; frontend dependencies and scripts live in `frontend/package.json`. Run `npm ci` at the repository root to install from the shared lockfile. You can also run frontend commands from `frontend/`, and Go commands from `backend/`.
+
+`app` coordinates mutations under one lock and saves one SQLite transaction, preserving atomic replacements and operation deduplication across modules. `users` represents the local workspace owner and their preparation roles; it does not introduce accounts. `jobs` persists synchronous operation results; it does not introduce a background worker.
+
+Bundled assets are the exact iOS presets and a copied model catalog from the local LLMKit source, captured 2026-12-11. Catalog entries reflect that snapshot, not verified live model availability. `docs/` contains the original conversion analysis, build prompt, and architecture decisions.
+
+## Docker
+
+```sh
+npm run setup
+docker compose up --build
+```
+
+Open http://127.0.0.1:8080. A multi-stage image builds the frontend and Go API, then Go serves both in one container. Compose publishes only on the host loopback interface. Container mode permits binding to an unspecified address inside the container; HTTP host and origin restrictions remain enabled. The encryption key comes from the root `.env`, and SQLite data persists in the `roleprep-data` Docker volume. This volume is separate from your local `data/roleprep.db`; keep its backup together with the same encryption key.
+
+Set `ROLEPREP_PORT` to change the host port. `docker compose down` stops the app while retaining its volume. Image builds exclude local credentials, databases, dependencies, and test output.
 
 ## Scope
 

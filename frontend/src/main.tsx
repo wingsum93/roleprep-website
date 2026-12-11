@@ -19,10 +19,21 @@ import {
 } from "lucide-react";
 import { api, unwrap } from "./api/client";
 import { useResource } from "./hooks";
-import { Workspace } from "./workspace";
-import { Loading, ErrorMessage, Button } from "./ui";
-import { Onboarding, Home, Roles, IdeaPage, AnswerPage } from "./study";
-import { Settings, Providers, ModelPicker, HistoryPage } from "./settings";
+import { Workspace } from "./hooks/workspace";
+import { Loading, ErrorMessage, Button } from "./components/ui";
+import {
+  Onboarding,
+  Home,
+  Roles,
+  IdeaPage,
+  AnswerPage,
+} from "./features/study/pages";
+import {
+  Settings,
+  Providers,
+  ModelPicker,
+  HistoryPage,
+} from "./features/settings/pages";
 import "./styles.css";
 function App() {
   const resource = useResource("bootstrap", (signal) =>

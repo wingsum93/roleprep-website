@@ -21,7 +21,8 @@
     ]
   },
   "include": [
-    "web/src",
-    "vite.config.ts"
+    "src",
+    "vite.config.ts",
+    "playwright.config.ts"
   ]
 }

@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	contract "roleprep/api"
 	"roleprep/internal/api"
+	"roleprep/internal/tools"
 	"strings"
 )
 
@@ -38,7 +39,7 @@ func (h *Server) serve(w http.ResponseWriter, r *http.Request, name string, ids 
 	}
 	value, err := h.Service.Execute(r.Context(), name, ids, body)
 	if err != nil {
-		v, status := errorValue(err)
+		v, status := tools.ErrorValue(err)
 		writeJSON(w, status, v)
 		return
 	}
@@ -164,9 +165,13 @@ func Handler(service *Service) (http.Handler, error) {
 			http.NotFound(w, r)
 			return
 		}
-		path := filepath.Join("dist", filepath.Clean("/"+r.URL.Path))
+		webDir := os.Getenv("ROLEPREP_WEB_DIR")
+		if webDir == "" {
+			webDir = "../frontend/dist"
+		}
+		path := filepath.Join(webDir, filepath.Clean("/"+r.URL.Path))
 		if info, e := os.Stat(path); e != nil || info.IsDir() {
-			path = "dist/index.html"
+			path = filepath.Join(webDir, "index.html")
 		}
 		http.ServeFile(w, r, path)
 	}), nil

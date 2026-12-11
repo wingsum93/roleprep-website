@@ -1,0 +1,19 @@
+services:
+  roleprep:
+    build: .
+    ports:
+      - "127.0.0.1:${ROLEPREP_PORT:-8080}:8080"
+    environment:
+      ROLEPREP_ENCRYPTION_KEY: ${ROLEPREP_ENCRYPTION_KEY:?Run npm run setup to create .env first}
+      ROLEPREP_DEMO: ${ROLEPREP_DEMO:-false}
+    volumes:
+      - roleprep-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/bootstrap"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  roleprep-data:

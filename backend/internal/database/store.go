@@ -1,4 +1,4 @@
-package app
+package database
 
 import (
 	"database/sql"
@@ -8,13 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"roleprep/internal/api"
+	"roleprep/internal/jobs"
+	"roleprep/internal/users"
 )
 
-type CachedOperation struct {
-	Scope  string
-	Data   json.RawMessage
-	Status int
-}
 type State struct {
 	Roles       map[string]api.Role
 	Ideas       map[string]api.Idea
@@ -23,7 +20,7 @@ type State struct {
 	Credentials map[string][]byte
 	Settings    api.Settings
 	Events      map[string]api.Event
-	Operations  map[string]CachedOperation
+	Operations  map[string]jobs.CachedOperation
 }
 type Store struct{ DB *sql.DB }
 
@@ -49,7 +46,7 @@ func OpenStore(path string) (*Store, error) {
 	return &Store{db}, nil
 }
 func defaults() State {
-	return State{Roles: map[string]api.Role{}, Ideas: map[string]api.Idea{}, Questions: map[string]api.QuestionPair{}, Providers: map[string]api.Provider{}, Credentials: map[string][]byte{}, Events: map[string]api.Event{}, Operations: map[string]CachedOperation{}, Settings: api.Settings{Appearance: "system", Agents: []api.Selection{{Slot: "agent1"}, {Slot: "agent2"}, {Slot: "agent3"}}, Voice: api.VoiceSelection{ModelId: "openai/whisper-large-v3-turbo"}}}
+	return State{Roles: map[string]api.Role{}, Ideas: map[string]api.Idea{}, Questions: map[string]api.QuestionPair{}, Providers: map[string]api.Provider{}, Credentials: map[string][]byte{}, Events: map[string]api.Event{}, Operations: map[string]jobs.CachedOperation{}, Settings: users.DefaultSettings()}
 }
 func readRows[T any](tx *sql.Tx, table string, target map[string]T) error {
 	rows, err := tx.Query("SELECT id, payload FROM " + table)
@@ -116,7 +113,7 @@ func (s *Store) Read() (State, error) {
 	}
 	for rows.Next() {
 		var id string
-		var c CachedOperation
+		var c jobs.CachedOperation
 		var raw []byte
 		if err = rows.Scan(&id, &c.Scope, &raw, &c.Status); err != nil {
 			rows.Close()

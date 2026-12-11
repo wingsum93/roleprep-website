@@ -8,7 +8,7 @@ The user selected Go for the backend, React for the frontend, and OpenAPI-genera
 
 ## Decision
 
-Use Go net/http, React/TypeScript with Vite, and SQLite. `api/openapi.json` is the contract source of truth. Pinned oapi-codegen generates the Go server interface/routes and DTOs. openapi-typescript generates the client schema; openapi-fetch creates the typed runtime client used by every frontend API operation. Backend request validation and API response contract tests cover runtime alignment. `make check-generated` detects stale generated artifacts independently of Git.
+Use Go net/http, React/TypeScript with Vite, and SQLite. `backend/api/openapi.json` is the contract source of truth. Pinned oapi-codegen generates the Go server interface/routes and DTOs. openapi-typescript generates the client schema; openapi-fetch creates the typed runtime client used by every frontend API operation. Backend request validation and API response contract tests cover runtime alignment. `make check-generated` detects stale generated artifacts independently of Git.
 
 SQLite stores normalized role/idea/question/provider rows with parent foreign keys, encrypted credentials, settings, events, and operation records. Each small private-workspace mutation loads a consistent snapshot, then atomically saves its rows. A service mutex serializes mutations, including generation, while reads remain available. This favors straightforward atomic replacement and idempotency for a personal app; it is not a multi-user scalability design.
 

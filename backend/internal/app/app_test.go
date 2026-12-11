@@ -12,9 +12,16 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	contract "roleprep/api"
+	"roleprep/internal/agents"
 	"roleprep/internal/api"
+	"roleprep/internal/auth"
+	"roleprep/internal/conversations"
+	"roleprep/internal/database"
+	"roleprep/internal/tools"
+	"roleprep/internal/users"
 	"strings"
 	"sync"
 	"testing"
@@ -22,7 +29,7 @@ import (
 
 func fixture(t *testing.T) (*Service, http.Handler) {
 	t.Helper()
-	store, e := OpenStore(filepath.Join(t.TempDir(), "test.db"))
+	store, e := database.OpenStore(filepath.Join(t.TempDir(), "test.db"))
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -147,7 +154,7 @@ func TestPrimaryJourneyPersistenceAndIsolation(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if len(ideas(st, other.Id)) != 20 || len(ideas(st, roleID)) != 8 || len(st.Questions) != 0 {
+	if len(conversations.Ideas(st, other.Id)) != 20 || len(conversations.Ideas(st, roleID)) != 8 || len(st.Questions) != 0 {
 		t.Fatal("replacement scope incorrect")
 	}
 	if len(st.Events) < 5 {
@@ -173,7 +180,7 @@ func TestPrimaryJourneyPersistenceAndIsolation(t *testing.T) {
 	}
 	rows.Close()
 	s.Store.DB.Close()
-	reopened, e := OpenStore(dbPath)
+	reopened, e := database.OpenStore(dbPath)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -200,24 +207,24 @@ func TestOnboardingIdempotencyAndValidation(t *testing.T) {
 }
 
 type recordingClient struct {
-	DemoProvider
+	agents.DemoProvider
 	Calls    int
-	Messages []Message
+	Messages []agents.Message
 	Content  *string
 	Fail     bool
 	mu       sync.Mutex
 }
 
-func (c *recordingClient) Complete(ctx context.Context, p api.Provider, key, model string, m []Message) (Completion, error) {
+func (c *recordingClient) Complete(ctx context.Context, p api.Provider, key, model string, m []agents.Message) (agents.Completion, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.Calls++
 	c.Messages = m
 	if c.Fail {
-		return Completion{}, bad("PROVIDER_RATE_LIMITED", "Rate limited.")
+		return agents.Completion{}, tools.Bad("PROVIDER_RATE_LIMITED", "Rate limited.")
 	}
 	if c.Content != nil {
-		return Completion{Content: *c.Content}, nil
+		return agents.Completion{Content: *c.Content}, nil
 	}
 	return c.DemoProvider.Complete(ctx, p, key, model, m)
 }
@@ -230,7 +237,7 @@ func TestGenerationFailuresPreserveDataAndPrompts(t *testing.T) {
 	items := decoded[[]api.Idea](t, request(t, h, "GET", "/api/roles/"+boot.ActiveRoleId+"/ideas", nil, 200))
 	path := "/api/ideas/" + items[0].Id
 	request(t, h, "POST", path+"/questions/generate", api.QuestionGeneration{Mode: api.Initial, OperationId: uuid.NewString()}, 200)
-	if client.Messages[0].Content != questionsSystem || !strings.Contains(client.Messages[1].Content, items[0].Summary) {
+	if client.Messages[0].Content != conversations.QuestionsSystem || !strings.Contains(client.Messages[1].Content, items[0].Summary) {
 		t.Fatal("question prompt changed")
 	}
 	before, _ := s.Store.Read()
@@ -306,7 +313,7 @@ func TestSecretsSettingsAndClearKey(t *testing.T) {
 	if bytes.Contains(st.Credentials[p.Id], []byte("demo-key")) {
 		t.Fatal("plaintext stored")
 	}
-	clear, e := unseal(s.Key, st.Credentials[p.Id])
+	clear, e := auth.Unseal(s.Key, st.Credentials[p.Id])
 	if e != nil || clear != "demo-key" {
 		t.Fatal("key did not roundtrip")
 	}
@@ -318,7 +325,7 @@ func TestSecretsSettingsAndClearKey(t *testing.T) {
 	wrong := "wrong-key"
 	request(t, h, "POST", "/api/providers/verify", api.ProviderDraft{Type: "chatGPT", Domain: "api.openai.com", ApiKey: &wrong}, 400)
 	st, _ = s.Store.Read()
-	clear, _ = unseal(s.Key, st.Credentials[p.Id])
+	clear, _ = auth.Unseal(s.Key, st.Credentials[p.Id])
 	if clear != "demo-key" {
 		t.Fatal("failed verification replaced key")
 	}
@@ -327,23 +334,23 @@ func TestSecretsSettingsAndClearKey(t *testing.T) {
 	if len(st.Credentials[p.Id]) != 0 || st.Providers[p.Id].Id == "" {
 		t.Fatal("clear key removed metadata or retained credential")
 	}
-	request(t, h, "POST", "/api/roles/"+roles(st)[0].Id+"/ideas/generate", api.Operation{OperationId: uuid.NewString()}, 400)
+	request(t, h, "POST", "/api/roles/"+users.Roles(st.Roles)[0].Id+"/ideas/generate", api.Operation{OperationId: uuid.NewString()}, 400)
 }
 func TestNormalizationAndNetworkBoundaries(t *testing.T) {
 	for _, input := range []string{"localhost", "127.0.0.1", "example.com:443", "https://example.com:443", "https://user:password@example.com", "a..com", "bad domain.com", "example.com/v1"} {
-		if _, e := NormalizeDomain(input); e == nil {
+		if _, e := agents.NormalizeDomain(input); e == nil {
 			t.Fatal("accepted unsafe domain", input)
 		}
 	}
-	if domain, e := NormalizeDomain(" HTTPS://EXAMPLE.COM/path?q=x "); e != nil || domain != "example.com" {
+	if domain, e := agents.NormalizeDomain(" HTTPS://EXAMPLE.COM/path?q=x "); e != nil || domain != "example.com" {
 		t.Fatal(domain, e)
 	}
 	for _, ip := range []string{"127.0.0.1", "::1", "::ffff:192.168.1.1", "10.0.0.2", "169.254.169.254", "100.64.0.1", "224.0.0.1"} {
-		if publicIP(net.ParseIP(ip)) {
+		if agents.IsPublicIP(net.ParseIP(ip)) {
 			t.Fatal("unsafe IP", ip)
 		}
 	}
-	if !publicIP(net.ParseIP("8.8.8.8")) {
+	if !agents.IsPublicIP(net.ParseIP("8.8.8.8")) {
 		t.Fatal("public IP rejected")
 	}
 	_, h := fixture(t)
@@ -360,16 +367,16 @@ func TestNormalizationAndNetworkBoundaries(t *testing.T) {
 }
 func TestParsers(t *testing.T) {
 	good := "```json\n{\"ideas\":[{\"title\":\" x \",\"summary\":\" \",\"importance\":99,\"difficulty\":-1}]}\n```"
-	items, e := decodeIdeas(good, 1)
+	items, e := conversations.DecodeIdeas(good, 1)
 	if e != nil || items[0].Title != "x" || items[0].Importance != 5 || items[0].Difficulty != 1 {
 		t.Fatal(items, e)
 	}
-	for _, bad := range []string{`{"ideas":[{"title":"x"}]}`, `{"ideas":[{"title":"x","summary":"s","importance":1.5,"difficulty":2}]}`, "prose {}", `{"ideas":[]}`} {
-		if _, e := decodeIdeas(bad, 1); e == nil {
-			t.Fatal("accepted malformed ideas", bad)
+	for _, badResponse := range []string{`{"ideas":[{"title":"x"}]}`, `{"ideas":[{"title":"x","summary":"s","importance":1.5,"difficulty":2}]}`, "prose {}", `{"ideas":[]}`} {
+		if _, e := conversations.DecodeIdeas(badResponse, 1); e == nil {
+			t.Fatal("accepted malformed ideas", badResponse)
 		}
 	}
-	q, e := decodeQuestions(`{"questions":["  "," a ","b"]}`, 1)
+	q, e := conversations.DecodeQuestions(`{"questions":["  "," a ","b"]}`, 1)
 	if e != nil || len(q) != 1 || q[0] != "a" {
 		t.Fatal(q, e)
 	}
@@ -381,7 +388,7 @@ func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f
 func TestProviderResponseFormatsAndSanitizedErrors(t *testing.T) {
 	for _, typ := range []string{"chatGPT", "openRouter"} {
 		t.Run(typ, func(t *testing.T) {
-			p := HTTPProvider{&http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+			p := agents.HTTPProvider{Client: &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
 				b, _ := io.ReadAll(r.Body)
 				if !strings.Contains(string(b), "question") || r.Header.Get("Authorization") != "Bearer private-key" {
 					t.Fatal("request missing body/auth")
@@ -395,14 +402,14 @@ func TestProviderResponseFormatsAndSanitizedErrors(t *testing.T) {
 				}
 				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(response)), Header: http.Header{}}, nil
 			})}}
-			out, e := p.Complete(context.Background(), api.Provider{Type: typ, Domain: "example.com"}, "private-key", "model", []Message{{"user", "question"}})
+			out, e := p.Complete(context.Background(), api.Provider{Type: typ, Domain: "example.com"}, "private-key", "model", []agents.Message{{Role: "user", Content: "question"}})
 			if e != nil || out.Content != "answer" || out.Usage == nil || *out.Usage.InputTokens != 4 || *out.Usage.TotalTokens != 9 {
 				t.Fatal(out, e)
 			}
 		})
 	}
 	for _, status := range []int{401, 429, 500} {
-		p := HTTPProvider{&http.Client{Transport: roundTrip(func(*http.Request) (*http.Response, error) {
+		p := agents.HTTPProvider{Client: &http.Client{Transport: roundTrip(func(*http.Request) (*http.Response, error) {
 			return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader("private-key")), Header: http.Header{}}, nil
 		})}}
 		_, e := p.Complete(context.Background(), api.Provider{Domain: "example.com"}, "private-key", "model", nil)
@@ -461,7 +468,7 @@ func TestAnswerFailureAndCancelledOperations(t *testing.T) {
 	if st.Questions[pair.Id].Answer != "" || st.Questions[pair.Id].Status != "notStarted" || st.Ideas[ideaID].Status != "notStarted" {
 		t.Fatal("empty answer mutated stored content")
 	}
-	if client.Messages[0].Content != answerSystem || client.Messages[1].Content != "Role: "+detail.Role.Name+"\nIdea: "+detail.Idea.Summary+"\nQuestion: "+pair.Question {
+	if client.Messages[0].Content != conversations.AnswerSystem || client.Messages[1].Content != "Role: "+detail.Role.Name+"\nIdea: "+detail.Idea.Summary+"\nQuestion: "+pair.Question {
 		t.Fatal("answer prompt differs from iOS contract")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -470,5 +477,27 @@ func TestAnswerFailureAndCancelledOperations(t *testing.T) {
 	body, _ := json.Marshal(api.Operation{OperationId: uuid.NewString()})
 	if _, err = s.Execute(ctx, "generateIdeas", map[string]string{"roleId": boot.ActiveRoleId}, body); err == nil || client.Calls != before {
 		t.Fatal("cancelled operation called provider")
+	}
+}
+
+func TestFrontendAssetsAndDirectRoutes(t *testing.T) {
+	webDir := t.TempDir()
+	t.Setenv("ROLEPREP_WEB_DIR", webDir)
+	if err := os.WriteFile(filepath.Join(webDir, "index.html"), []byte("app shell"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(webDir, "assets"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(webDir, "assets", "app.js"), []byte("app bundle"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	_, handler := fixture(t)
+	for path, expected := range map[string]string{"/": "app shell", "/settings/providers": "app shell", "/assets/app.js": "app bundle"} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest("GET", "http://127.0.0.1:8080"+path, nil))
+		if response.Code != 200 || response.Body.String() != expected {
+			t.Fatalf("%s: status=%d body=%q", path, response.Code, response.Body.String())
+		}
 	}
 }

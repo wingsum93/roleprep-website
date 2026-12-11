@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"roleprep/internal/app"
+	"roleprep/internal/database"
 	"syscall"
 	"time"
 )
@@ -26,9 +27,9 @@ func run() error {
 	}
 	dbPath := os.Getenv("ROLEPREP_DB")
 	if dbPath == "" {
-		dbPath = "data/roleprep.db"
+		dbPath = "../data/roleprep.db"
 	}
-	store, err := app.OpenStore(dbPath)
+	store, err := database.OpenStore(dbPath)
 	if err != nil {
 		return err
 	}
@@ -46,9 +47,8 @@ func run() error {
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
-	host, _, err := net.SplitHostPort(addr)
-	if err != nil || net.ParseIP(host) == nil || !net.ParseIP(host).IsLoopback() {
-		return fmt.Errorf("ROLEPREP_ADDR must use a loopback IP address")
+	if err := validateListenAddress(addr, os.Getenv("ROLEPREP_CONTAINER") == "true"); err != nil {
+		return err
 	}
 	server := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 120 * time.Second, IdleTimeout: 60 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -62,6 +62,17 @@ func run() error {
 	log.Printf("RolePrep http://%s (demo=%t)", addr, demo)
 	if err = server.ListenAndServe(); err != http.ErrServerClosed {
 		return err
+	}
+	return nil
+}
+
+// validateListenAddress keeps ordinary runs private while allowing a container
+// to accept traffic through its explicitly published loopback-only host port.
+func validateListenAddress(addr string, container bool) error {
+	host, _, err := net.SplitHostPort(addr)
+	ip := net.ParseIP(host)
+	if err != nil || ip == nil || (!ip.IsLoopback() && !(container && ip.IsUnspecified())) {
+		return fmt.Errorf("ROLEPREP_ADDR must use a loopback IP address (container mode also allows an unspecified IP)")
 	}
 	return nil
 }

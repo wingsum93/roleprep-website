@@ -1,10 +1,7 @@
-package app
+package agents
 
 import (
 	"context"
-	"crypto/aes"
-	"crypto/cipher"
-	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -14,6 +11,7 @@ import (
 	"net/url"
 	"regexp"
 	"roleprep/internal/api"
+	"roleprep/internal/tools"
 	"strings"
 	"time"
 )
@@ -32,7 +30,7 @@ type ProviderClient interface {
 }
 type HTTPProvider struct{ Client *http.Client }
 
-func publicIP(ip net.IP) bool {
+func IsPublicIP(ip net.IP) bool {
 	a, ok := netip.AddrFromSlice(ip)
 	if !ok {
 		return false
@@ -62,7 +60,7 @@ func SafeHTTPClient() *http.Client {
 			return nil, fmt.Errorf("cannot resolve provider")
 		}
 		for _, ip := range ips {
-			if !publicIP(ip.IP) {
+			if !IsPublicIP(ip.IP) {
 				return nil, fmt.Errorf("provider destination is not public")
 			}
 		}
@@ -86,53 +84,23 @@ func NormalizeDomain(input string) (string, error) {
 	if strings.Contains(s, "://") {
 		u, e := url.Parse(s)
 		if e != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") || u.Port() != "" || u.User != nil {
-			return "", bad("INVALID_DOMAIN", "Enter a provider domain without credentials or a port.")
+			return "", tools.Bad("INVALID_DOMAIN", "Enter a provider domain without credentials or a port.")
 		}
 		s = u.Hostname()
 	} else if strings.ContainsAny(s, "/:?#@ \\ \t\n") {
-		return "", bad("INVALID_DOMAIN", "Enter a provider domain, for example api.openai.com.")
+		return "", tools.Bad("INVALID_DOMAIN", "Enter a provider domain, for example api.openai.com.")
 	}
 	s = strings.ToLower(strings.Trim(s, "."))
 	labels := strings.Split(s, ".")
 	if len(labels) < 2 || len(s) > 253 || net.ParseIP(s) != nil {
-		return "", bad("INVALID_DOMAIN", "Enter a valid public provider domain.")
+		return "", tools.Bad("INVALID_DOMAIN", "Enter a valid public provider domain.")
 	}
 	for _, l := range labels {
 		if !domainLabel.MatchString(l) {
-			return "", bad("INVALID_DOMAIN", "Enter a valid public provider domain.")
+			return "", tools.Bad("INVALID_DOMAIN", "Enter a valid public provider domain.")
 		}
 	}
 	return s, nil
-}
-func seal(key, plain []byte) ([]byte, error) {
-	b, e := aes.NewCipher(key)
-	if e != nil {
-		return nil, e
-	}
-	g, e := cipher.NewGCM(b)
-	if e != nil {
-		return nil, e
-	}
-	nonce := make([]byte, g.NonceSize())
-	if _, e = rand.Read(nonce); e != nil {
-		return nil, e
-	}
-	return g.Seal(nonce, nonce, plain, nil), nil
-}
-func unseal(key, data []byte) (string, error) {
-	b, e := aes.NewCipher(key)
-	if e != nil {
-		return "", e
-	}
-	g, e := cipher.NewGCM(b)
-	if e != nil {
-		return "", e
-	}
-	if len(data) < g.NonceSize() {
-		return "", fmt.Errorf("invalid credential")
-	}
-	plain, e := g.Open(nil, data[:g.NonceSize()], data[g.NonceSize():], nil)
-	return string(plain), e
 }
 func paths(typ string) (string, string) {
 	switch typ {
@@ -157,7 +125,7 @@ func (p HTTPProvider) request(ctx context.Context, provider api.Provider, key, m
 	}
 	req, e := http.NewRequestWithContext(ctx, method, "https://"+provider.Domain+path, reader)
 	if e != nil {
-		return nil, bad("PROVIDER_REQUEST_FAILED", "Could not create provider request.")
+		return nil, tools.Bad("PROVIDER_REQUEST_FAILED", "Could not create provider request.")
 	}
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Accept", "application/json")
@@ -166,22 +134,22 @@ func (p HTTPProvider) request(ctx context.Context, provider api.Provider, key, m
 	}
 	resp, e := p.Client.Do(req)
 	if e != nil {
-		return nil, bad("PROVIDER_UNREACHABLE", "Could not reach the provider. Check its public domain and your connection.")
+		return nil, tools.Bad("PROVIDER_UNREACHABLE", "Could not reach the provider. Check its public domain and your connection.")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		switch resp.StatusCode {
 		case 401, 403:
-			return nil, bad("PROVIDER_UNAUTHORIZED", "The provider rejected this API key or model access.")
+			return nil, tools.Bad("PROVIDER_UNAUTHORIZED", "The provider rejected this API key or model access.")
 		case 429:
-			return nil, bad("PROVIDER_RATE_LIMITED", "The provider rate limit was reached. Try again later.")
+			return nil, tools.Bad("PROVIDER_RATE_LIMITED", "The provider rate limit was reached. Try again later.")
 		default:
-			return nil, bad("PROVIDER_REQUEST_FAILED", fmt.Sprintf("The provider returned HTTP %d.", resp.StatusCode))
+			return nil, tools.Bad("PROVIDER_REQUEST_FAILED", fmt.Sprintf("The provider returned HTTP %d.", resp.StatusCode))
 		}
 	}
 	b, e := io.ReadAll(io.LimitReader(resp.Body, 2*1024*1024+1))
 	if e != nil || len(b) > 2*1024*1024 {
-		return nil, bad("INVALID_PROVIDER_RESPONSE", "Provider response could not be read.")
+		return nil, tools.Bad("INVALID_PROVIDER_RESPONSE", "Provider response could not be read.")
 	}
 	return b, nil
 }
@@ -191,7 +159,7 @@ func (p HTTPProvider) Verify(ctx context.Context, provider api.Provider, key str
 	method := "GET"
 	if provider.Type == "nvidia" {
 		if len(provider.Models) == 0 {
-			return bad("MODEL_UNAVAILABLE", "No supported verification model is configured.")
+			return tools.Bad("MODEL_UNAVAILABLE", "No supported verification model is configured.")
 		}
 		verify = "/v1/chat/completions"
 		method = "POST"
@@ -229,7 +197,7 @@ func (p HTTPProvider) Complete(ctx context.Context, provider api.Provider, key, 
 		} `json:"usage"`
 	}
 	if json.Unmarshal(b, &response) != nil {
-		return Completion{}, bad("INVALID_PROVIDER_RESPONSE", "The provider returned an invalid response.")
+		return Completion{}, tools.Bad("INVALID_PROVIDER_RESPONSE", "The provider returned an invalid response.")
 	}
 	r := Completion{}
 	if provider.Type == "chatGPT" {
@@ -256,7 +224,7 @@ func (p HTTPProvider) Complete(ctx context.Context, provider api.Provider, key, 
 		r.Usage = &api.Usage{InputTokens: u.Input, OutputTokens: u.Output, TotalTokens: u.Total}
 	}
 	if strings.TrimSpace(r.Content) == "" {
-		return Completion{}, bad("EMPTY_GENERATED_CONTENT", "The provider returned no text.")
+		return Completion{}, tools.Bad("EMPTY_GENERATED_CONTENT", "The provider returned no text.")
 	}
 	return r, nil
 }
@@ -266,7 +234,7 @@ type DemoProvider struct{}
 
 func (DemoProvider) Verify(_ context.Context, _ api.Provider, key string) error {
 	if key != "demo-key" {
-		return bad("PROVIDER_UNAUTHORIZED", "In demonstration mode use demo-key.")
+		return tools.Bad("PROVIDER_UNAUTHORIZED", "In demonstration mode use demo-key.")
 	}
 	return nil
 }

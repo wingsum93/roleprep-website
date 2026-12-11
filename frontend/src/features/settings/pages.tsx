@@ -17,11 +17,17 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { api, unwrap, type Schema } from "./api/client";
-import { useWorkspace } from "./workspace";
-import { useAction, useResource } from "./hooks";
-import { Button, Empty, ErrorMessage, Loading, PageHeading } from "./ui";
-import { matches, relativeDay } from "./format";
+import { api, unwrap, type Schema } from "../../api/client";
+import { useWorkspace } from "../../hooks/workspace";
+import { useAction, useResource } from "../../hooks";
+import {
+  Button,
+  Empty,
+  ErrorMessage,
+  Loading,
+  PageHeading,
+} from "../../components/ui";
+import { matches, relativeDay } from "../../components/format";
 
 function modelName(
   providers: Schema["Provider"][],

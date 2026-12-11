@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Schema } from "./api/client";
+import type { Schema } from "../api/client";
 export const Workspace = createContext<{
   boot: Schema["Bootstrap"];
   reload: () => void;

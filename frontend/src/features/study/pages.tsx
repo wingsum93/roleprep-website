@@ -17,9 +17,9 @@ import {
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { api, operationId, unwrap, type Schema } from "./api/client";
-import { useResource, useAction } from "./hooks";
-import { useWorkspace } from "./workspace";
+import { api, operationId, unwrap, type Schema } from "../../api/client";
+import { useResource, useAction } from "../../hooks";
+import { useWorkspace } from "../../hooks/workspace";
 import {
   Button,
   CountInput,
@@ -29,8 +29,8 @@ import {
   Loading,
   PageHeading,
   TextLink,
-} from "./ui";
-import { statusLabel } from "./format";
+} from "../../components/ui";
+import { statusLabel } from "../../components/format";
 
 export function Onboarding() {
   const { reload } = useWorkspace();
